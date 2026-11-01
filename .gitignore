@@ -27,3 +27,4 @@ video-dedup/
 
 snapshot.json
 snapshots/
+docker/nginx/local.d/
