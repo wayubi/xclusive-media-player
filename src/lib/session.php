@@ -22,5 +22,10 @@ if (!empty($_SESSION['user_id'])) {
     require_once __DIR__ . '/UserDatabase.php';
     $userDb = new UserDatabase();
     $user = $userDb->getUser((int)$_SESSION['user_id']);
-    $_SESSION['user_role'] = $user['role'] ?? 'user';
+    if ($user === null) {
+        // Account was deleted: drop the login instead of falling back to a default role
+        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['user_role']);
+    } else {
+        $_SESSION['user_role'] = $user['role'] ?? 'user';
+    }
 }

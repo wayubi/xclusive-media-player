@@ -49,7 +49,7 @@ $nav_value = null;
 
 if (isset($_GET['goto']) && $_GET['goto'] === '..') {
     $nav_action = 'up';
-} elseif (!empty($_GET['goto_folder'])) {
+} elseif (!empty($_GET['goto_folder']) && is_string($_GET['goto_folder'])) {
     $nav_value = $_GET['goto_folder'];
     $nav_action = str_contains($nav_value, '/') ? 'jump' : 'down';
 }
@@ -95,8 +95,8 @@ if ($nav_action !== null) {
     // Preserve other params
     if (isset($_GET['columns'])) $query[] = 'columns=' . (int)$_GET['columns'];
     if (isset($_GET['rows']))    $query[] = 'rows=' . (int)$_GET['rows'];
-    if (isset($_GET['muted']))   $query[] = 'muted=' . $_GET['muted'];
-    if (isset($_GET['sort']))    $query[] = 'sort=' . urlencode($_GET['sort']);
+    if (isset($_GET['muted']) && is_string($_GET['muted'])) $query[] = 'muted=' . urlencode($_GET['muted']);
+    if (isset($_GET['sort'])  && is_string($_GET['sort']))  $query[] = 'sort=' . urlencode($_GET['sort']);
 
     $redirect = '/' . (empty($query) ? '' : '?' . implode('&', $query));
 
@@ -112,7 +112,7 @@ $total_cells = $selected_columns * $selected_rows;
 $muted = !isset($_GET['muted']) || $_GET['muted'] === 'true';
 
 // Parse sort parameter (format: field_direction, e.g., "modified_desc", "name_asc")
-$sort_param = $_GET['sort'] ?? 'modified_desc';
+$sort_param = is_string($_GET['sort'] ?? null) ? $_GET['sort'] : 'modified_desc';
 $sort_parts = explode('_', $sort_param, 2);
 $sort_field = $sort_parts[0] ?? 'modified';
 $sort_direction = $sort_parts[1] ?? 'desc';
@@ -340,7 +340,7 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
                 $homeParams = [];
                 if (isset($_GET['columns'])) $homeParams[] = 'columns=' . (int)$_GET['columns'];
                 if (isset($_GET['rows'])) $homeParams[] = 'rows=' . (int)$_GET['rows'];
-                if (isset($_GET['muted'])) $homeParams[] = 'muted=' . urlencode($_GET['muted']);
+                if (isset($_GET['muted']) && is_string($_GET['muted'])) $homeParams[] = 'muted=' . urlencode($_GET['muted']);
                 $homeUrl = '/' . (empty($homeParams) ? '' : '?' . implode('&', $homeParams));
                 ?>
                 <a href="<?= htmlspecialchars($homeUrl) ?>"

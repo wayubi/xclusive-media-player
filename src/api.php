@@ -54,8 +54,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$data = json_decode(file_get_contents('php://input'), true) ?? [];
-$action = $data['action'] ?? null;
+$data = json_decode(file_get_contents('php://input'), true);
+if (!is_array($data)) {
+    $data = [];
+}
+$action = is_string($data['action'] ?? null) ? $data['action'] : null;
 
 if (!$action) {
     http_response_code(400);
