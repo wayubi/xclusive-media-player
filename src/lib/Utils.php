@@ -127,7 +127,13 @@ class Utils
 
         $fullPath = $cachedRoot . DIRECTORY_SEPARATOR . ltrim($selectedPath, '/\\');
         $real = realpath($fullPath);
-        return ($real && str_starts_with($real, $cachedRoot)) ? $real : $cachedRoot;
+        return ($real && self::isWithinRoot($real, $cachedRoot)) ? $real : $cachedRoot;
+    }
+
+    /** True when $path is $root itself or lies inside it (a bare prefix test would also match /rootfoo). */
+    public static function isWithinRoot(string $path, string $root): bool
+    {
+        return $path === $root || str_starts_with($path, rtrim($root, '/') . '/');
     }
 
     public static function resolveWebPath(string $webPath, string $root, string $webRoot = '/volumes'): ?string
@@ -141,7 +147,7 @@ class Utils
 
         foreach ($candidates as $candidate) {
             $resolved = realpath($candidate);
-            if ($resolved && str_starts_with($resolved, $root)) {
+            if ($resolved && self::isWithinRoot($resolved, $root)) {
                 return $resolved;
             }
         }

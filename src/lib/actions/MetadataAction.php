@@ -21,6 +21,10 @@ class MetadataAction extends ActionHandler
 
     private function handleSingle(string $file): void
     {
+        if (!$this->isConfinedPath($file)) {
+            $this->error('Invalid file path: ' . base64_encode($file));
+        }
+
         $webPath = Utils::filesystemToWebPath($file, $this->root);
         $meta = $this->getMetadataForFile($webPath, $file);
 
@@ -40,7 +44,13 @@ class MetadataAction extends ActionHandler
 
         $webPaths = [];
         $fsPaths = [];
+        $rejected = [];
         foreach ($files as $file) {
+            // Paths outside the media root are never probed (they get the same null as a missing file)
+            if (!$this->isConfinedPath($file)) {
+                $rejected[] = $file;
+                continue;
+            }
             $webPaths[] = Utils::filesystemToWebPath($file, $this->root);
             $fsPaths[] = $file;
         }
@@ -53,6 +63,10 @@ class MetadataAction extends ActionHandler
             $webPath = $webPaths[$i];
             $key = base64_encode($fsPath);  // Base64 for JS safety
             $fsKeyedResults[$key] = $results[$webPath] ?? null;
+        }
+        // Rejected paths still get a (null) entry so the client sees one result per request
+        foreach ($rejected as $bad) {
+            $fsKeyedResults[base64_encode($bad)] = null;
         }
 
         $this->json($fsKeyedResults);

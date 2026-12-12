@@ -82,6 +82,8 @@ class MetadataExtractor
         $cmd = [
             'ffprobe',
             '-v', 'quiet',
+            // Local files only: a crafted "media" file must not make ffprobe open network URLs
+            '-protocol_whitelist', 'file',
             '-print_format', 'json',
             '-show_format',
             '-show_streams',

@@ -4,6 +4,9 @@ require_once __DIR__ . '/Database.php';
 
 class UserDatabase extends Database
 {
+    // Hash of a random throwaway string (bcrypt, cost 12); used only to equalise timing
+    private const DUMMY_HASH = '$2y$12$mD77yz50Bw8GCvBWxVunuuFlv/MUK0sfDrLXuCMr3fiay4sF9ESoK';
+
     public function __construct($dbPath = null) {
         $dbPath = $dbPath ?? __DIR__ . '/../../db/users.db';
         parent::__construct($dbPath);
@@ -64,6 +67,8 @@ class UserDatabase extends Database
         $row = $result->fetchArray(SQLITE3_ASSOC);
 
         if (!$row) {
+            // Burn the same bcrypt time as a real check so response time doesn't reveal valid usernames
+            password_verify($password, self::DUMMY_HASH);
             return null;
         }
 

@@ -39,7 +39,7 @@ class FavoritesAction extends ActionHandler
 
         $fsPath = urldecode($file);
 
-        if (!str_starts_with($fsPath, $this->root) || !file_exists($fsPath)) {
+        if (!$this->isConfinedPath($fsPath) || !file_exists($fsPath)) {
             $this->error('Invalid file path: ' . base64_encode($file));
         }
 

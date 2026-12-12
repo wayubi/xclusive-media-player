@@ -29,6 +29,26 @@ abstract class ActionHandler
         exit;
     }
 
+    /**
+     * Whether a client-supplied filesystem path is confined to the media root.
+     * Existing paths are checked after resolving symlinks and "..". A path that does not
+     * exist (e.g. just deleted) is accepted only if it is lexically inside the root with no
+     * ".." segments; callers must not run anything on such a path.
+     * Only used to validate: callers keep using the original string.
+     */
+    protected function isConfinedPath(string $path): bool
+    {
+        if ($path === '' || str_contains($path, "\0")) {
+            return false;
+        }
+        $real = realpath($path);
+        if ($real !== false) {
+            return $real !== $this->root && Utils::isWithinRoot($real, $this->root);
+        }
+        return str_starts_with($path, $this->root . '/')
+            && !preg_match('#(^|/)\.\.(/|$)#', $path);
+    }
+
     protected function getFiles(): array
     {
         $files = $this->data['files'] ?? $this->data['file'] ?? [];

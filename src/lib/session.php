@@ -1,5 +1,9 @@
 <?php
 
+// Errors go to the log (container stderr), never into the response
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 $sessionLifetime = 86400;
 ini_set('session.gc_maxlifetime', $sessionLifetime);
 session_set_cookie_params([

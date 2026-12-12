@@ -7,8 +7,48 @@ class MastodonClient
 
     public function __construct(string $instance, string $token)
     {
-        $this->instance = rtrim($instance, '/');
+        $this->instance = rtrim(trim($instance), '/');
         $this->token = $token;
+        self::assertPublicInstance($this->instance);
+    }
+
+    /**
+     * The instance comes from the browser, and requests carry a bearer token and media files.
+     * Only well-formed public hostnames (optional :port) are accepted, so this can't be pointed
+     * at internal services, IP literals, or a URL with a path/credentials smuggled in.
+     */
+    private static function assertPublicInstance(string $instance): void
+    {
+        if (!preg_match('/^(?=.{1,253}$)((?!-)[a-z0-9-]{1,63}(?<!-)\.)+[a-z]{2,63}(:\d{1,5})?$/i', $instance)
+            || strcasecmp($instance, 'localhost') === 0) {
+            throw new Exception('Invalid Mastodon instance (use a hostname such as mastodon.social)');
+        }
+
+        $host = explode(':', $instance)[0];
+        $records = @dns_get_record($host, DNS_A | DNS_AAAA) ?: [];
+        $ips = [];
+        foreach ($records as $r) {
+            $ips[] = $r['ip'] ?? ($r['ipv6'] ?? null);
+        }
+        $ips = array_filter($ips);
+        if (!$ips) {
+            throw new Exception('Could not resolve Mastodon instance: ' . $host);
+        }
+        foreach ($ips as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                throw new Exception('Mastodon instance resolves to a non-public address');
+            }
+        }
+    }
+
+    /** Options for every request: HTTPS only, and never follow redirects to another target. */
+    private function safeCurlOptions(): array
+    {
+        return [
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_FOLLOWLOCATION => false,
+        ];
     }
 
     public function uploadMedia(string $filePath, string $description = ''): array
@@ -26,7 +66,7 @@ class MastodonClient
             'description' => $description
         ];
         
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $this->safeCurlOptions() + [
             CURLOPT_URL => "https://{$this->instance}/api/v2/media",
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => $postFields,
@@ -100,7 +140,7 @@ class MastodonClient
     {
         $ch = curl_init();
         
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $this->safeCurlOptions() + [
             CURLOPT_URL => "https://{$this->instance}/api/v1/media/{$mediaId}",
             CURLOPT_HTTPHEADER => [
                 'Authorization: Bearer ' . $this->token,
@@ -145,7 +185,7 @@ class MastodonClient
         }
         $postString = implode('&', $parts);
         
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, $this->safeCurlOptions() + [
             CURLOPT_URL => "https://{$this->instance}/api/v1/statuses",
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => $postString,

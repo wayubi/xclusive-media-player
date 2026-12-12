@@ -17,7 +17,7 @@ class AuditAction extends ActionHandler
         try {
             $auditDb = new AuditDatabase();
 
-            $absolutePaths = array_filter($filePaths, 'file_exists');
+            $absolutePaths = array_filter($filePaths, fn($p) => $this->isConfinedPath($p) && file_exists($p));
 
             if (empty($absolutePaths)) {
                 $this->json(['status' => 'ok', 'count' => 0, 'total_audited' => 0, 'total_files' => 0]);

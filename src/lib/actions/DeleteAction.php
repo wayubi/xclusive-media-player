@@ -48,7 +48,7 @@ class DeleteAction extends ActionHandler
         // silently falling back to the media root, which would delete everything.
         $fsPath = Utils::resolveWebPath($folder, $this->root);
 
-        if (!$fsPath || $fsPath === $this->root || !str_starts_with($fsPath, $this->root) || !is_dir($fsPath)) {
+        if (!$fsPath || $fsPath === $this->root || !Utils::isWithinRoot($fsPath, $this->root) || !is_dir($fsPath)) {
             $this->error('Invalid folder path');
         }
 
@@ -118,13 +118,13 @@ class DeleteAction extends ActionHandler
             $fsPath = null;
             foreach ($candidatePaths as $candidate) {
                 $resolved = realpath($candidate);
-                if ($resolved && str_starts_with($resolved, $this->root)) {
+                if ($resolved && Utils::isWithinRoot($resolved, $this->root)) {
                     $fsPath = $resolved;
                     break;
                 }
             }
 
-            if (!$fsPath || !str_starts_with($fsPath, $this->root) || !file_exists($fsPath)) {
+            if (!$fsPath || !Utils::isWithinRoot($fsPath, $this->root) || !file_exists($fsPath)) {
                 $results[$file] = 'not_found';
                 continue;
             }
