@@ -276,3 +276,9 @@
 .delete-em-text {
   color: #ffff00;
 }
+
+/* Fit toggle: highlighted when showing the full (uncropped) video */
+#fit-button.active {
+  border-color: var(--border-glow);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.4);
+}

@@ -388,6 +388,9 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
             <button type="button" id="mute-button" onclick="toggleMute()" title="Toggle mute">
                 <?= $muted?'🔇':'🔊' ?>
             </button>
+            <button type="button" id="fit-button" onclick="toggleObjectFit()" title="Toggle fit: fill / full video (C)">
+                ⛶
+            </button>
             <?php if ($is_mobile && in_array('audit', $permissions)): ?>
             <span class="mobile-group">
             <?php endif; ?>

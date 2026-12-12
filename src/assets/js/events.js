@@ -242,6 +242,7 @@ function setupGlobalControls() {
   window.playAll = playAll;
   window.shufflePlay = shufflePlay;
   window.toggleMute = toggleMute;
+  window.toggleObjectFit = toggleObjectFit;
   window.runAudit = runAudit;
   window.syncMuteIcons = syncMuteIcons;
   
@@ -295,6 +296,8 @@ function toggleObjectFit() {
   } else {
     grid.classList.add('no-object-fit');
   }
+  const btn = document.getElementById('fit-button');
+  if (btn) btn.classList.toggle('active', !state.coverEnabled);
 }
 
 let lastEscTime = 0;
