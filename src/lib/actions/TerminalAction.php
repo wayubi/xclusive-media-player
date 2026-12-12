@@ -4,6 +4,19 @@ require_once __DIR__ . '/ActionHandler.php';
 
 class TerminalAction extends ActionHandler
 {
+    // Optional extra scripts folder, mounted locally (not part of the repo)
+    private const PRIVATE_SCRIPTS_DIR = '/var/www/private-scripts';
+
+    /** Script directories on disk, bundled scripts first. */
+    private function getScriptDirs(): array
+    {
+        $dirs = [__DIR__ . '/../../scripts'];
+        if (is_dir(self::PRIVATE_SCRIPTS_DIR)) {
+            $dirs[] = self::PRIVATE_SCRIPTS_DIR;
+        }
+        return $dirs;
+    }
+
     public function handle(): void
     {
         $commandLine = $this->data['command'] ?? '';
@@ -35,18 +48,20 @@ class TerminalAction extends ActionHandler
 
     private function handleListScripts(): void
     {
-        $scriptsDir = __DIR__ . '/../../scripts';
         $scripts = [];
-        
-        if (is_dir($scriptsDir)) {
-            $files = scandir($scriptsDir);
-            foreach ($files as $file) {
+
+        foreach ($this->getScriptDirs() as $scriptsDir) {
+            if (!is_dir($scriptsDir)) continue;
+            foreach (scandir($scriptsDir) as $file) {
                 if ($file !== '.' && $file !== '..' && is_file("$scriptsDir/$file")) {
                     $scripts[] = $file;
                 }
             }
         }
-        
+
+        $scripts = array_values(array_unique($scripts));
+        sort($scripts);
+
         $this->json([
             'status' => 'ok',
             'scripts' => $scripts
@@ -103,7 +118,7 @@ class TerminalAction extends ActionHandler
         $relativePath = ltrim(str_replace($this->root, '', $fsDir), '/');
         $currentDir = '/volumes' . ($relativePath ? '/' . $relativePath : '');
         
-        $scriptsDir = __DIR__ . '/../../scripts';
+        $scriptsDir = implode(':', $this->getScriptDirs());
 
         if ($sync) {
             $fullCommand = "cd " . escapeshellarg($fsDir) . " && export PATH=" . escapeshellarg($scriptsDir) . ":\$PATH && export CURRENT_DIR=" . escapeshellarg($currentDir) . " && " . $commandLine . " 2>&1";

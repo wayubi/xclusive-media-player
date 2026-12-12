@@ -28,3 +28,6 @@ video-dedup/
 snapshot.json
 snapshots/
 docker/nginx/local.d/
+
+# Private local-only files (scripts, etc.) - never committed
+.local/
