@@ -1,0 +1,170 @@
+/* ───────── Retro-future theme ─────────
+   Same language as the terminal: phosphor cyan on deep void, hot magenta,
+   cut corners, mono labels, a faint grid floor. One file, imported last,
+   so removing the import in app.css restores the previous look. */
+:root {
+  --surface: rgba(8, 13, 24, 0.94);
+  --surface-hover: rgba(14, 24, 40, 0.96);
+  --surface-dark: rgba(5, 9, 18, 0.88);
+  --surface-rgb: 8, 13, 24;
+  --surface-dark-rgb: 5, 9, 18;
+
+  --accent: #5ef2ff;
+  --accent-secondary: #ff4fd8;
+  --accent-glow: #9ff7ff;
+  --accent-rgb: 94, 242, 255;
+  --accent-secondary-rgb: 255, 79, 216;
+
+  --text-secondary: #9db6c4;
+
+  --border: rgba(94, 242, 255, 0.16);
+  --border-glow: rgba(94, 242, 255, 0.42);
+  --border-rgb: 94, 242, 255;
+
+  --color-new: #ffb547;
+
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius: 8px;
+
+  --shadow-sm: 0 8px 28px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 20px 60px rgba(94, 242, 255, 0.12);
+
+  --transition: all 0.2s ease;
+}
+
+/* void with a grid floor and two slow-lit horizons */
+html, body {
+  background-color: #04070f;
+  background-image:
+    linear-gradient(rgba(94, 242, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94, 242, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(ellipse at 15% 0%, rgba(94, 242, 255, 0.13) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 100%, rgba(255, 79, 216, 0.12) 0%, transparent 50%);
+  background-size: 44px 44px, 44px 44px, auto, auto;
+  background-attachment: fixed;
+}
+
+/* ── Toolbar ── */
+#options-form {
+  background: rgba(4, 8, 16, 0.82);
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.7), rgba(var(--accent-secondary-rgb), 0.7), transparent) 1;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.5);
+  font-family: var(--font-mono);
+}
+
+#options-form select,
+#options-form button,
+#folder-select,
+#folder-select-container button {
+  border-radius: 0;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.07), rgba(var(--surface-rgb), 0.95));
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  box-shadow: none;
+}
+
+#options-form select:hover,
+#options-form button:hover,
+#folder-select-container button:hover {
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.18), rgba(var(--surface-rgb), 0.95));
+  border-color: var(--accent);
+  box-shadow: none;
+  transform: none;
+  color: #fff;
+}
+
+#options-form span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-pill {
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+#fit-button.active {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.22);
+  color: #fff;
+}
+
+/* ── Tiles: square-ish, hairline cyan edge, HUD badges ── */
+.video-container {
+  border-radius: var(--radius);
+  background: #060a14;
+  border: 1px solid rgba(var(--accent-rgb), 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: none;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+@media (hover: hover) {
+  .video-container:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow:
+      0 16px 40px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(var(--accent-rgb), 0.35),
+      0 0 30px rgba(var(--accent-rgb), 0.28),
+      0 0 60px rgba(var(--accent-secondary-rgb), 0.14);
+  }
+}
+
+.tile-number {
+  bottom: 8px;
+  right: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--accent);
+  background: rgba(3, 6, 14, 0.78);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+  padding: 3px 9px;
+}
+
+.video-container.unaudited::before,
+.video-container.selected-for-delete::before {
+  font-family: var(--font-mono);
+  border-radius: 0;
+  letter-spacing: 1.5px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+
+.favorite-heart:not(.favorited) { color: rgba(255, 255, 255, 0.55); }
+
+/* ── Overlays and cards ── */
+#search-overlay,
+#path-overlay { background: rgba(3, 6, 14, 0.94); }
+.search-field { border-radius: 4px; font-family: var(--font-mono); }
+.login-card { border-radius: 10px; }
+
+/* thin phosphor scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb), 0.45) transparent; }
+
+/* dark text on the bright cyan-to-magenta gradient buttons */
+.login-btn, .login-button, .login-submit, button[type="submit"].login-btn {
+  color: #04070f;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
