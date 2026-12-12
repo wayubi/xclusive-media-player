@@ -58,8 +58,10 @@
   z-index: var(--z-overlay);
 }
 
-.video-container:hover .overlay {
-  opacity: 1;
+@media (hover: hover) {
+  .video-container:hover .overlay {
+    opacity: 1;
+  }
 }
 
 .overlay-title {
@@ -101,8 +103,10 @@ body.overlays-idle .central-overlay {
   z-index: calc(var(--z-overlay) + 1);
 }
 
-.video-container:hover .central-overlay {
-  opacity: 1;
+@media (hover: hover) {
+  .video-container:hover .central-overlay {
+    opacity: 1;
+  }
 }
 
 .central-overlay button {

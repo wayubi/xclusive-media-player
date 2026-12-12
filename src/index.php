@@ -16,8 +16,11 @@ $permissions = UserDatabase::getRolePermissions($_SESSION['user_role'] ?? '');
 $root_directory = './volumes';
 $root_directory_absolute = realpath($root_directory) ?: die('Root directory not found');
 
-$is_mobile = stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'Mobile') !== false
-          || stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'Android') !== false;
+$ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+// UA hints cover phones and most tablets; the touch_device cookie (set client-side
+// below) covers iPadOS, which reports a desktop Safari user agent.
+$is_mobile = (bool)preg_match('/Mobile|Android|iPhone|iPad|iPod|Tablet|Silk|Kindle/i', $ua)
+          || ($_COOKIE['touch_device'] ?? '') === '1';
 
 // ================================
 // NAVIGATION HANDLING
@@ -298,7 +301,14 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
 
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+        <script>
+            // iPadOS identifies as a Mac; remember touch-only devices for the server-side layout
+            if (navigator.maxTouchPoints > 1 && window.matchMedia('(hover: none)').matches
+                && !/(?:^|; )touch_device=1/.test(document.cookie)) {
+                document.cookie = 'touch_device=1; path=/; max-age=31536000; SameSite=Lax';
+            }
+        </script>
         <meta name="theme-color" content="#0a0a0f">
         <title>Xclusive Media Player</title>
 

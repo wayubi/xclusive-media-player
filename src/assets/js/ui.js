@@ -536,6 +536,18 @@ export function addCentralOverlay(container, mediaEl, file) {
     overlay.appendChild(muteBtn);
   }
 
+  // Go to the file's folder (touch equivalent of the G hotkey)
+  if (!isTextFile) {
+    const folderBtn = document.createElement('button');
+    folderBtn.innerHTML = '📂';
+    folderBtn.title = 'Go to folder';
+    folderBtn.onclick = e => {
+      e.stopPropagation();
+      import('./grid.js').then(module => module.navigateToFileFolder(file));
+    };
+    overlay.appendChild(folderBtn);
+  }
+
   // Share button - show for all media elements (video, image, audio)
   if (!isUnsupported && !isTextFile && mediaEl && (mediaEl.tagName === 'VIDEO' || mediaEl.tagName === 'IMG' || mediaEl.tagName === 'AUDIO')) {
     const isVideo = mediaEl.tagName === 'VIDEO';

@@ -1,0 +1,115 @@
+/* touch.css - touch / coarse-pointer adjustments (loaded after everything else) */
+
+/* ── No hover: tap a tile to reveal its overlays (class set by events.js) ── */
+@media (hover: none) {
+  /* Invisible overlay buttons must not swallow taps meant for the tile */
+  .central-overlay button {
+    pointer-events: none;
+  }
+
+  .video-container.touch-active .overlay,
+  .video-container.touch-active .central-overlay {
+    opacity: 1;
+  }
+
+  .video-container.touch-active .central-overlay button {
+    pointer-events: auto;
+  }
+
+  /* Idle fade is a mouse feature; never hide a tapped tile's controls */
+  body.overlays-idle .video-container.touch-active .overlay,
+  body.overlays-idle .video-container.touch-active .central-overlay {
+    opacity: 1 !important;
+  }
+
+  .video-container:active {
+    transform: none;
+  }
+}
+
+/* ── Coarse pointer: reclaim screen space for the media ── */
+@media (pointer: coarse) {
+  #grid {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  /* Fullscreen media may use the whole dynamic viewport (vh overshoots under mobile browser chrome) */
+  .fullscreen-media {
+    max-width: 100vw;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+/* ── Coarse pointer: 44px minimum touch targets ── */
+@media (pointer: coarse) {
+  #options-form select,
+  #options-form button {
+    height: 44px;
+    min-width: 44px;
+    font-size: 1rem; /* 16px also stops iOS zooming into focused selects */
+    padding: 8px 12px;
+  }
+
+  #options-form .status-pill .clickable,
+  #options-form #unaudited-count,
+  #options-form #favorites-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 36px;
+  }
+
+  .favorite-heart {
+    font-size: 28px;
+    top: 4px;
+    left: 4px;
+    padding: 8px;
+  }
+
+  .central-overlay button {
+    width: 52px;
+    height: 52px;
+  }
+
+  input, select, textarea,
+  .search-field {
+    font-size: 16px;
+  }
+
+  .fs-touch-btn {
+    display: inline-flex;
+  }
+}
+
+/* ── Fullscreen touch controls (close / delete) ── */
+.fs-touch-controls {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: calc(env(safe-area-inset-right) + 8px);
+  display: flex;
+  gap: 8px;
+  z-index: calc(var(--z-fullscreen) + 1);
+}
+
+.fs-touch-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.fs-touch-btn:active {
+  background: rgba(var(--accent-rgb), 0.6);
+}

@@ -8,6 +8,7 @@ import { setupUnauditedFilter, toggleUnauditedFilter } from './filter.js';
 import { toggleTileSelection, confirmDelete, selectAllFiles, clearAllSelections, isSelectAllMode, getSelectedTileCount, syncMuteIcons, selectAllVisibleTiles, areAllVisibleTilesSelected, moveSelection } from './ui.js';
 import { toggleTerminal, isTerminalActive, hideTerminal } from './terminal.js';
 import { isQuickViewActive } from './quickview.js';
+import { attachVerticalSwipe } from './swipe.js';
 
 let scrollDebounce = false;
 let quickViewMoveDebounce = false;
@@ -20,7 +21,11 @@ let lastMouseX = 0;
 let lastMouseY = 0;
 let isFirstMouseMove = true;
 
+const noHover = window.matchMedia('(hover: none)');
+
 function handleMouseMove(e) {
+  // Touch screens emit one synthetic mousemove per tap; don't start the idle fade
+  if (noHover.matches) return;
   if (isFirstMouseMove) {
     isFirstMouseMove = false;
     lastMouseX = e.clientX;
@@ -74,16 +79,11 @@ function setupGridNavigation() {
   // Wheel navigation
   addWheelListener(grid);
   
-  // Touch navigation
-  let touchStartY = 0;
-  grid.addEventListener('touchstart', e => {
-    if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
-  }, { passive: true });
+  // Touch navigation (vertical swipe pages the grid; ignored while a quick view is open)
+  attachVerticalSwipe(grid, nextGrid, prevGrid, { ignore: () => isQuickViewActive() });
 
-  grid.addEventListener('touchend', e => {
-    const delta = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(delta) > 50) delta < 0 ? nextGrid() : prevGrid();
-  }, { passive: true });
+  // Touch: tap a tile to reveal its overlay controls (there is no hover)
+  setupTapToReveal(grid);
   
   // Arrow key navigation
   document.addEventListener('keydown', (e) => {
@@ -151,6 +151,28 @@ function setupGridNavigation() {
   
   // Mouse hover unmuting
   setupHoverUnmuting(grid);
+}
+
+const TOUCH_ACTIVE_MS = 6000;
+let touchActiveTimer = null;
+
+function setupTapToReveal(grid) {
+  grid.addEventListener('click', (e) => {
+    if (!noHover.matches) return;
+    if (isQuickViewActive()) return;
+    if (e.target.closest('button, a, .favorite-heart, .unsupported-video-wrapper')) return;
+
+    const container = e.target.closest('.video-container');
+    if (!container) return;
+
+    const wasActive = container.classList.contains('touch-active');
+    clearTimeout(touchActiveTimer);
+    grid.querySelectorAll('.touch-active').forEach(c => c.classList.remove('touch-active'));
+    if (wasActive) return;
+
+    container.classList.add('touch-active');
+    touchActiveTimer = setTimeout(() => container.classList.remove('touch-active'), TOUCH_ACTIVE_MS);
+  });
 }
 
 function setupHoverUnmuting(grid) {

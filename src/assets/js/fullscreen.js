@@ -3,6 +3,7 @@ import { state } from './state.js';
 import { renderGrid } from './grid.js';
 import { mediaPool } from './mediaPool.js';
 import { isTerminalActive } from './terminal.js';
+import { attachVerticalSwipe } from './swipe.js';
 
 let fullscreenDeleteUsed = false;
 
@@ -110,6 +111,7 @@ export async function startFullscreenPlayer(playlist, index = 0, startTime = 0) 
 
   const container = createFullscreenContainer();
   let mediaEl, thumb;
+  let touchControls = null;
 
   function createMedia(file, startTime = 0) {
     const ext = file.split('.').pop().toLowerCase();
@@ -187,6 +189,7 @@ export async function startFullscreenPlayer(playlist, index = 0, startTime = 0) 
     // Clean up fullscreen elements
     if (thumb) thumb.remove();
     if (mediaEl) mediaEl.remove();
+    if (touchControls) touchControls.remove();
     container.remove();
     document.removeEventListener('keydown', keyHandler);
     document.body.classList.remove('fullscreen-active');
@@ -197,10 +200,89 @@ export async function startFullscreenPlayer(playlist, index = 0, startTime = 0) 
 
   createMedia(supportedPlaylist[i], startTime);
 
+  // On-screen close/delete buttons (CSS shows them on touch devices only)
+  touchControls = createFullscreenTouchControls(close, () => {
+    if (fullscreenDeleteUsed) return;
+    fullscreenDeleteUsed = true;
+    deleteCurrentVideo(supportedPlaylist[i], supportedPlaylist, i, play, close);
+  });
+
   // Event handlers
   setupFullscreenEvents(container, play, close, () => i);
   const keyHandler = setupKeyboardHandler(supportedPlaylist, play, close, () => i);
   document.addEventListener('keydown', keyHandler);
+}
+
+function createFullscreenTouchControls(close, onDelete) {
+  const bar = document.createElement('div');
+  bar.className = 'fs-touch-controls';
+
+  if (state.permissions.includes('delete')) {
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'fs-touch-btn';
+    del.textContent = '🗑';
+    del.title = 'Delete';
+    del.addEventListener('click', onDelete);
+    bar.appendChild(del);
+  }
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'fs-touch-btn';
+  closeBtn.textContent = '✕';
+  closeBtn.title = 'Close';
+  closeBtn.addEventListener('click', close);
+  bar.appendChild(closeBtn);
+
+  document.body.appendChild(bar);
+  return bar;
+}
+
+// In-page confirm (native confirm() is jarring and easy to dismiss by accident on phones)
+function confirmDialog(message) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.className = 'delete-modal-overlay';
+
+    const card = document.createElement('div');
+    card.className = 'delete-modal-card';
+    card.style.padding = '24px';
+    card.style.maxWidth = '90vw';
+
+    const text = document.createElement('p');
+    text.className = 'delete-modal-warning';
+    text.textContent = message;
+    text.style.wordBreak = 'break-word';
+
+    const actions = document.createElement('div');
+    actions.className = 'delete-modal-actions';
+
+    const finish = (result) => {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey, true);
+      resolve(result);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
+    };
+
+    const no = document.createElement('button');
+    no.className = 'delete-btn-cancel';
+    no.textContent = 'CANCEL';
+    no.onclick = () => finish(false);
+
+    const yes = document.createElement('button');
+    yes.className = 'delete-btn-confirm';
+    yes.textContent = 'DELETE';
+    yes.onclick = () => finish(true);
+
+    actions.append(no, yes);
+    card.append(text, actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    document.addEventListener('keydown', onKey, true);
+  });
 }
 
 function createFullscreenContainer() {
@@ -253,8 +335,9 @@ function createVideoPlayer(file, startTime, container, close) {
 
   video.addEventListener('loadedmetadata', () => {
     const aspect = video.videoWidth / video.videoHeight;
-    video.style.width = aspect >= 1 ? '95vw' : 'auto';
-    video.style.height = aspect < 1 ? '92vh' : 'auto';
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    video.style.width = aspect >= 1 ? (touch ? '100vw' : '95vw') : 'auto';
+    video.style.height = aspect < 1 ? (touch ? '100dvh' : '92vh') : 'auto';
     video.play().catch(() => {});
   }, { once: true });
 
@@ -270,17 +353,16 @@ function setupFullscreenEvents(container, play, close, getIndex) {
     e.deltaY > 0 ? play(i + 1) : play(i - 1);
   }, { passive: false });
 
-  // Touch navigation
-  let touchY = 0;
-  container.addEventListener('touchstart', e => {
-    if (e.touches.length === 1) touchY = e.touches[0].clientY;
-  }, { passive: true });
-
-  container.addEventListener('touchend', e => {
-    const i = getIndex();
-    const delta = e.changedTouches[0].clientY - touchY;
-    if (Math.abs(delta) > 50) delta < 0 ? play(i + 1) : play(i - 1);
-  }, { passive: true });
+  // Touch navigation. Touches on the native video control strip (seek bar etc.)
+  // belong to the controls, not to navigation.
+  attachVerticalSwipe(container, () => play(getIndex() + 1), () => play(getIndex() - 1), {
+    ignore: (e) => {
+      const t = e.target;
+      if (!t || t.tagName !== 'VIDEO') return false;
+      const rect = t.getBoundingClientRect();
+      return e.touches[0].clientY > rect.bottom - 72;
+    }
+  });
 
   // Click to close
   container.addEventListener('click', e => {
@@ -293,9 +375,9 @@ function setupFullscreenEvents(container, play, close, getIndex) {
   });
 }
 
-function deleteCurrentVideo(file, playlist, currentIndex, play, close) {
+async function deleteCurrentVideo(file, playlist, currentIndex, play, close) {
   const filename = file.split('/').pop();
-  if (!confirm(`Delete "${filename}"?`)) {
+  if (!(await confirmDialog(`Delete "${filename}"?`))) {
     fullscreenDeleteUsed = false;
     return;
   }
