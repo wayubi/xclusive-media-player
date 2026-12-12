@@ -242,6 +242,11 @@ function loadMediaElement(element, isPriority = false) {
 
   fetch(file, { method: 'HEAD' })
     .then(response => {
+      // Media needs a login session: if it expired while the page was open, sign in again
+      if (response.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
       if (!response.ok) {
         element.dataset.error = 'true';
         return;
