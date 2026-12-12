@@ -5,6 +5,22 @@ export function setVhUnit() {
   document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
 }
 
+/**
+ * Play a media element. Browsers block autoplay with sound until the user has
+ * touched the page; in that case start it muted instead of leaving a stuck play icon.
+ * The first user gesture restores sound (see grid.js).
+ */
+export function safePlay(el) {
+  const p = el.play();
+  if (!p || !p.catch) return;
+  p.catch(() => {
+    if (!el.muted) {
+      el.muted = true;
+      el.play().catch(() => {});
+    }
+  });
+}
+
 export function computeGridDimensions(count, maxCols) {
   if (count <= maxCols) {
     return { cols: count, rows: 1 };

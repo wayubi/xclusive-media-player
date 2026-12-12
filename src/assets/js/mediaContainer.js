@@ -44,7 +44,9 @@ export function createMediaContainer(file, index = 0) {
   // Tile number in bottom-right corner
   const tileNum = document.createElement('div');
   tileNum.className = 'tile-number';
-  tileNum.textContent = index + 1;
+  tileNum.textContent = state.totalCells === 1
+    ? `${state.startIndex + index + 1} / ${state.allVideos.length}`
+    : index + 1;
   container.appendChild(tileNum);
 
   // Determine file type by extension

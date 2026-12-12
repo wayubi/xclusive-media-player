@@ -5,7 +5,7 @@ import { mediaQueue } from './mediaQueue.js';
 import { createMediaContainer, transformToUnsupportedVideo, loadTextContent, LAZY_LOAD_OFFSET } from './mediaContainer.js';
 import { syncMuteIcons, clearSelectedTiles, clearAllSelections } from './ui.js';
 import { resetQuickView } from './quickview.js';
-import { decodeBase64UTF8 } from './utils.js';
+import { decodeBase64UTF8, safePlay } from './utils.js';
 
 // IntersectionObserver for lazy loading media
 let gridObserver = null;
@@ -264,7 +264,7 @@ function loadMediaElement(element, isPriority = false) {
       if (isPriority && state.lastFullscreen.file === element.dataset.file && state.lastFullscreen.time) {
         element.currentTime = state.lastFullscreen.time;
       }
-      element.play().catch(() => {});
+      safePlay(element);
     };
     element.addEventListener('loadedmetadata', onLoaded, { once: true });
   }
@@ -504,6 +504,12 @@ function clearDeleteSelections() {
   // Use the centralized clear function from ui.js
   clearAllSelections();
 }
+
+// If autoplay-with-sound was blocked (safePlay fell back to muted), the first
+// real user gesture is allowed to restore sound on the intended tile.
+document.addEventListener('pointerdown', () => {
+  if (!state.muted) enforceSingleUnmuted();
+}, { once: true, capture: true });
 
 function enforceSingleUnmuted() {
   const media = Array.from(document.querySelectorAll('#grid video, #grid audio'));

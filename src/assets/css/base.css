@@ -24,12 +24,11 @@ html, body {
 body {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-  /* Keep content clear of notches / home indicators (viewport-fit=cover) */
-  padding:
-    env(safe-area-inset-top)
-    env(safe-area-inset-right)
-    env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  /* Pin to the visible viewport: 100dvh can come up short in some mobile browsers */
+  position: fixed;
+  inset: 0;
+  /* Side insets only. Firefox Android reports the navigation bar as a ~50px
+     bottom inset even without viewport-fit=cover, which left a dead strip. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }

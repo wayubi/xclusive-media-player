@@ -1,5 +1,6 @@
 // mediaQueue.js - Media loading queue management with robust completion signals
 import { state } from './state.js';
+import { safePlay } from './utils.js';
 
 const audioQueue = [];
 const videoQueue = [];
@@ -131,7 +132,7 @@ export const mediaQueue = {
       // Use robust completion tracking with auto-play
       trackMediaLoad(video, () => {
         // Try to play once loaded (canplay is best for this)
-        video.play().catch(() => {});
+        safePlay(video);
         
         activeVideoLoads = Math.max(0, activeVideoLoads - 1);
         this.processVideoQueue();
