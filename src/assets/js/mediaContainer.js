@@ -483,6 +483,7 @@ function createLazyMediaElement(file, isVideo, isAudio, container) {
   // Reset the reused element completely
   mediaEl.pause();
   mediaEl.removeAttribute('src');
+  mediaEl.classList.remove('fit-ready');
   mediaEl.currentTime = 0;
 
   // Store src for lazy loading (don't load immediately)

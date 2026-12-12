@@ -295,6 +295,18 @@ function setupObjectFitToggle() {
     .no-object-fit video {
       object-fit: contain;
     }
+    .no-object-fit video:not(.fit-ready) {
+      background: url('/assets/img/no-cover-vid.jpg') center / cover no-repeat;
+    }
+    .fit-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      image-rendering: auto;
+    }
   `;
   document.head.appendChild(style);
 
@@ -315,11 +327,87 @@ function toggleObjectFit() {
   
   if (state.coverEnabled) {
     grid.classList.remove('no-object-fit');
+    stopFitBackdrops();
   } else {
     grid.classList.add('no-object-fit');
+    startFitBackdrops();
   }
   const btn = document.getElementById('fit-button');
   if (btn) btn.classList.toggle('active', !state.coverEnabled);
+}
+
+// Fill the letterbox margins with a dimmed, soft copy of the media. It is a
+// one-time snapshot per tile (a 16x9 canvas upscaled smooth), so it costs almost nothing.
+function drawFitBackdrop(c, src, kind) {
+  let cv = c.querySelector(':scope > .fit-backdrop');
+  if (cv && cv.dataset.kind === 'media') return;
+  if (!cv) {
+    cv = document.createElement('canvas');
+    cv.className = 'fit-backdrop';
+    cv.width = 16;
+    cv.height = 9;
+    c.prepend(cv);
+  }
+  try {
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(src, 0, 0, 16, 9);
+    // The placeholder art is already dark, so only dim real footage
+    if (kind === 'media') {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(0, 0, 16, 9);
+    }
+    cv.dataset.kind = kind;
+  } catch (_) {}
+}
+
+function paintFitBackdrop(c) {
+  const existing = c.querySelector(':scope > .fit-backdrop');
+  if (existing && existing.dataset.kind === 'media') return;
+  const media = c.querySelector('video, img:not(.unsupported-video-thumb):not(.audio-grid-thumb)');
+  if (!media) return;
+  if (media.tagName === 'VIDEO') {
+    if (media.readyState >= 2) {
+      drawFitBackdrop(c, media, 'media');
+    } else if (media.poster && !existing) {
+      // Still loading: use the placeholder thumbnail until the video is ready
+      const img = new Image();
+      img.onload = () => {
+        if (!state.coverEnabled && c.isConnected) drawFitBackdrop(c, img, 'poster');
+      };
+      img.src = media.poster;
+    }
+  } else if (media.complete && media.naturalWidth > 0) {
+    drawFitBackdrop(c, media, 'media');
+  }
+}
+
+function paintAllFitBackdrops() {
+  const grid = document.getElementById('grid');
+  if (grid) grid.querySelectorAll('.video-container').forEach(paintFitBackdrop);
+}
+
+function onMediaReady(e) {
+  if (state.coverEnabled) return;
+  if (e.target.tagName === 'VIDEO') e.target.classList.add('fit-ready');
+  const c = e.target.closest && e.target.closest('.video-container');
+  if (c) paintFitBackdrop(c);
+}
+
+function startFitBackdrops() {
+  document.querySelectorAll('#grid video').forEach((v) => {
+    if (v.readyState >= 2) v.classList.add('fit-ready');
+  });
+  paintAllFitBackdrops();
+  // Tiles that finish loading (or are re-rendered) while fit mode is on
+  document.addEventListener('loadeddata', onMediaReady, true);
+  document.addEventListener('load', onMediaReady, true);
+}
+
+function stopFitBackdrops() {
+  document.removeEventListener('loadeddata', onMediaReady, true);
+  document.removeEventListener('load', onMediaReady, true);
+  document.querySelectorAll('.fit-backdrop').forEach((cv) => cv.remove());
+  document.querySelectorAll('video.fit-ready').forEach((v) => v.classList.remove('fit-ready'));
 }
 
 let lastEscTime = 0;
