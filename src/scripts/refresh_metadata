@@ -626,6 +626,11 @@ if ($prune) {
     }
 
     if (!$refresh && !$dryRun) {
+        // Prune skips missing files that have a hash (they may have moved); with no
+        // refresh pass to detect moves, clean up the ones that are really gone.
+        $cleaned = cleanup_orphans(false, $verbose);
+        echo "Cleanup: $cleaned orphan metadata rows removed.\n";
+
         echo "Rebuilding folder cache...\n";
         $metaDb->rebuildFolderCache();
         echo "Folder cache rebuilt.\n";
@@ -709,25 +714,20 @@ function cleanup_orphans(bool $dryRun, bool $verbose = false): int {
         $xxhash = $row['xxhash'];
         $id     = (int)$row['id'];
 
-        // Check if any OTHER file with this xxhash is referenced in favorites
-        // (content still reachable via favorites — skip cleanup)
-        $otherIds = $metaDb->getDb()->prepare('SELECT id FROM files WHERE xxhash = :xxhash AND id != :id');
+        // Other metadata rows sharing this content hash. Favorites resolve by hash, so a
+        // favorite on this missing row still counts if a copy survives elsewhere on disk.
+        $otherIds = $metaDb->getDb()->prepare('SELECT id, file_path FROM files WHERE xxhash = :xxhash AND id != :id');
         $otherIds->bindValue(':xxhash', $xxhash, SQLITE3_TEXT);
         $otherIds->bindValue(':id', $id, SQLITE3_INTEGER);
         $otherResult = $otherIds->execute();
-        $checkIds = [];
+        $liveId = null;
         while ($o = $otherResult->fetchArray(SQLITE3_ASSOC)) {
-            $checkIds[] = (int)$o['id'];
-        }
-        if (!empty($checkIds)) {
-            $idPlaceholders = implode(',', array_fill(0, count($checkIds), '?'));
-            $favStmt = $favDb->getDb()->prepare("SELECT COUNT(*) as cnt FROM favorites WHERE metadata_file_id IN ($idPlaceholders)");
-            foreach ($checkIds as $i => $cid) {
-                $favStmt->bindValue($i + 1, $cid, SQLITE3_INTEGER);
+            // Only a copy that still exists on disk keeps the content reachable. Rows whose
+            // files are also gone must not protect each other (they would never be cleaned up).
+            if (file_exists($o['file_path'])) {
+                $liveId = (int)$o['id'];
+                break;
             }
-            $favResult = $favStmt->execute();
-            $favRow = $favResult->fetchArray(SQLITE3_ASSOC);
-            if ($favRow && $favRow['cnt'] > 0) continue;
         }
 
         if ($dryRun) {
@@ -740,7 +740,14 @@ function cleanup_orphans(bool $dryRun, bool $verbose = false): int {
             $delStmt = $auditDb->getDb()->prepare('DELETE FROM audit_log WHERE metadata_file_id = :id');
             $delStmt->bindValue(':id', $id, SQLITE3_INTEGER);
             $delStmt->execute();
-            // Delete favorites referencing this metadata_file_id
+            if ($liveId !== null) {
+                // Content survives under another path: hand the favorites over so they aren't lost
+                $favMove = $favDb->getDb()->prepare('UPDATE OR IGNORE favorites SET metadata_file_id = :live WHERE metadata_file_id = :id');
+                $favMove->bindValue(':live', $liveId, SQLITE3_INTEGER);
+                $favMove->bindValue(':id', $id, SQLITE3_INTEGER);
+                $favMove->execute();
+            }
+            // Delete any favorites still referencing this metadata_file_id
             $favDel = $favDb->getDb()->prepare('DELETE FROM favorites WHERE metadata_file_id = :id');
             $favDel->bindValue(':id', $id, SQLITE3_INTEGER);
             $favDel->execute();
