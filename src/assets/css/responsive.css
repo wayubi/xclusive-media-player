@@ -88,28 +88,4 @@
   }
 }
 
-@media (max-width: 768px) {
-  .terminal-container {
-    width: 95%;
-    max-height: 90vh;
-    border-radius: var(--radius-sm);
-  }
-  
-  .terminal-output {
-    padding: 15px;
-    font-size: 12px;
-    min-height: 200px;
-  }
-  
-  .terminal-input-line {
-    padding: 12px 15px;
-  }
-  
-  .terminal-input {
-    font-size: 12px;
-  }
-  
-  .terminal-prompt {
-    font-size: 11px;
-  }
-}
+

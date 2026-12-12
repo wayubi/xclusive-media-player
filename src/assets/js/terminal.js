@@ -12,6 +12,51 @@ let previousMuteStates = new Map();
 let currentDirectory = '/volumes';  // Web path like "/volumes" or "/videos/action"
 let terminalMode = 'transparent'; // 'privacy' or 'transparent'
 let availableScripts = []; // Store available script names
+let sessionStart = 0;
+let hudTimer = null;
+
+const QUICK_COMMANDS = ['ls', 'pwd', 'cd ..', 'df -h', 'help', 'clear'];
+const LOGO = [
+  '██╗  ██╗ ██████╗██╗     ██╗   ██╗███████╗██╗██╗   ██╗███████╗',
+  '╚██╗██╔╝██╔════╝██║     ██║   ██║██╔════╝██║██║   ██║██╔════╝',
+  ' ╚███╔╝ ██║     ██║     ██║   ██║███████╗██║██║   ██║█████╗  ',
+  ' ██╔██╗ ██║     ██║     ██║   ██║╚════██║██║╚██╗ ██╔╝██╔══╝  ',
+  '██╔╝ ██╗╚██████╗███████╗╚██████╔╝███████║██║ ╚████╔╝ ███████╗',
+  '╚═╝  ╚═╝ ╚═════╝╚══════╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝  ╚══════╝'
+].join('\n');
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function updateHud() {
+  if (!terminalElement) return;
+  const now = new Date();
+  const clock = terminalElement.querySelector('.t-clock');
+  if (clock) clock.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+  const secs = Math.floor((Date.now() - sessionStart) / 1000);
+  const up = terminalElement.querySelector('.t-up');
+  if (up) up.textContent = `${pad2(Math.floor(secs / 60))}:${pad2(secs % 60)}`;
+  const lc = terminalElement.querySelector('.t-linecount');
+  if (lc) lc.textContent = _terminalLineCount;
+  const hc = terminalElement.querySelector('.t-histcount');
+  if (hc) hc.textContent = commandHistory.length;
+}
+
+function setBusy(on) {
+  if (!terminalElement) return;
+  if (on) terminalElement.setAttribute('data-busy', '1');
+  else terminalElement.removeAttribute('data-busy');
+  const st = terminalElement.querySelector('.t-state');
+  if (st) st.textContent = on ? 'Working' : 'Ready';
+}
+
+function runFromChip(cmd) {
+  if (!inputElement) return;
+  commandHistory.push(cmd);
+  historyIndex = commandHistory.length;
+  setBusy(true);
+  Promise.resolve(processCommand(cmd)).finally(() => setBusy(false));
+  inputElement.focus();
+}
 
 // No command whitelist - all commands go directly to shell
 
@@ -88,10 +133,18 @@ function showTerminal(startWebPath = null, mode = 'transparent') {
 
   // Show welcome message
   clearOutput();
-  printToTerminal('XCLUSIVE SECURE TERMINAL v2.0', 'success');
-  printToTerminal('Type "help" for available commands', 'info');
+  const logo = document.createElement('pre');
+  logo.className = 'terminal-logo';
+  logo.textContent = LOGO;
+  outputElement.appendChild(logo);
+  printToTerminal('secure terminal online  //  v2.0', 'success');
+  printToTerminal('tap a chip below, or type "help". Click any past command to reuse it.', 'info');
   printToTerminal('');
   updatePrompt();
+  sessionStart = Date.now();
+  updateHud();
+  clearInterval(hudTimer);
+  hudTimer = setInterval(updateHud, 1000);
 }
 
 function hideTerminal() {
@@ -101,6 +154,8 @@ function hideTerminal() {
   }
   terminalActive = false;
   terminalMode = 'transparent';
+  clearInterval(hudTimer);
+  hudTimer = null;
 
   // Restore previous mute states
   previousMuteStates.forEach((wasMuted, media) => {
@@ -119,14 +174,31 @@ function createTerminal() {
   terminalElement.id = 'terminal-overlay';
   terminalElement.innerHTML = `
     <div class="terminal-container">
-      <div class="terminal-header">
-        <span class="terminal-title">XCLUSIVE TERMINAL</span>
-        <span class="terminal-close">×</span>
-      </div>
-      <div class="terminal-output"></div>
-      <div class="terminal-input-line">
-        <span class="terminal-prompt">root@xclusive:~$</span>
-        <input type="text" class="terminal-input" spellcheck="false" autocomplete="off" autocapitalize="off">
+      <div class="terminal-panel">
+        <span class="t-corner tr"></span><span class="t-corner bl"></span>
+        <div class="terminal-header">
+          <span class="terminal-title">Xclusive // Terminal</span>
+          <span class="terminal-meters">
+            <span class="t-uptime">UP <b class="t-up">00:00</b></span>
+            <span class="t-lines">LINES <b class="t-linecount">0</b></span>
+            <span><b class="t-clock">--:--:--</b></span>
+          </span>
+          <span class="terminal-close" title="Close (Esc)">✕</span>
+        </div>
+        <div class="terminal-output"></div>
+        <div class="terminal-chips">
+          ${QUICK_COMMANDS.map(c => `<button type="button" class="terminal-chip" data-cmd="${c}">${c}</button>`).join('')}
+        </div>
+        <div class="terminal-input-line">
+          <span class="terminal-prompt">root@xclusive:~$</span>
+          <input type="text" class="terminal-input" placeholder="type a command, or tap a chip" spellcheck="false" autocomplete="off" autocapitalize="off">
+        </div>
+        <div class="terminal-status">
+          <span class="t-path"></span>
+          <span class="t-hist">HIST <b class="t-histcount">0</b></span>
+          <span class="t-mode"></span>
+          <span class="t-state">Ready</span>
+        </div>
       </div>
     </div>
   `;
@@ -144,7 +216,8 @@ function createTerminal() {
         commandHistory.push(command);
         if (commandHistory.length > 500) commandHistory.shift();
         historyIndex = commandHistory.length;
-        processCommand(command);
+        setBusy(true);
+        Promise.resolve(processCommand(command)).finally(() => setBusy(false));
       }
       inputElement.value = '';
     } else if (e.key === 'ArrowUp') {
@@ -172,6 +245,17 @@ function createTerminal() {
     }
   });
   
+  // Quick-command chips and click-to-reuse on echoed commands
+  terminalElement.addEventListener('click', (e) => {
+    const chip = e.target.closest && e.target.closest('.terminal-chip');
+    if (chip) { runFromChip(chip.dataset.cmd); return; }
+    const line = e.target.closest && e.target.closest('.terminal-line.cmd');
+    if (line && line.dataset.cmd) {
+      inputElement.value = line.dataset.cmd;
+      inputElement.focus();
+    }
+  });
+
   // Handle close button
   const closeBtn = terminalElement.querySelector('.terminal-close');
   if (closeBtn) {
@@ -205,7 +289,18 @@ function updatePrompt() {
     if (displayPath.startsWith('/volumes')) {
       displayPath = displayPath.replace('/volumes', '~');
     }
-    promptEl.textContent = `root@xclusive:${displayPath}$`;
+    promptEl.textContent = '';
+    const parts = [['p-user', 'root'], ['p-host', '@xclusive'], ['p-sym', ':'], ['p-path', displayPath], ['p-sym', '$']];
+    parts.forEach(([cls, txt]) => {
+      const sp = document.createElement('span');
+      sp.className = cls;
+      sp.textContent = txt;
+      promptEl.appendChild(sp);
+    });
+    const pathEl = terminalElement.querySelector('.t-path');
+    if (pathEl) pathEl.textContent = currentDirectory;
+    const modeEl = terminalElement.querySelector('.t-mode');
+    if (modeEl) modeEl.textContent = terminalMode === 'privacy' ? 'Privacy' : 'Live';
   }
 }
 
@@ -246,7 +341,8 @@ function clearOutput() {
 
 async function processCommand(commandLine) {
   // Echo the command
-  printToTerminal(`${terminalElement.querySelector('.terminal-prompt').textContent} ${commandLine}`);
+  printToTerminal(`${terminalElement.querySelector('.terminal-prompt').textContent} ${commandLine}`, 'cmd');
+  if (outputElement.lastElementChild) outputElement.lastElementChild.dataset.cmd = commandLine;
   
   // Handle local commands that don't need shell
   const trimmedCmd = commandLine.trim().toLowerCase();
