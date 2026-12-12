@@ -1,15 +1,20 @@
 package com.xclusive.mediaplayer.player
 
 import android.content.Context
+import android.webkit.CookieManager
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.xclusive.mediaplayer.data.repository.ConfigRepository
 import com.xclusive.mediaplayer.util.DeviceUtils
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +44,7 @@ class PlayerManager(
             )
             .setLoadControl(createLoadControl())
             .setRenderersFactory(createRenderersFactory())
+            .setMediaSourceFactory(createMediaSourceFactory())
             .build()
             .also { player ->
                 exoPlayer = player
@@ -46,6 +52,26 @@ class PlayerManager(
             }
     }
     
+    /**
+     * The server requires a login session for media downloads. The session lives in the
+     * WebView's cookie store, so attach it to every request ExoPlayer makes (read per
+     * request, so a login that happens after the player was created is still picked up).
+     */
+    private fun createMediaSourceFactory(): DefaultMediaSourceFactory {
+        val upstream = DefaultDataSource.Factory(context, DefaultHttpDataSource.Factory())
+        // Obtain the CookieManager here (main thread); the resolver below runs on a loader thread
+        val cookieManager = CookieManager.getInstance()
+        val withCookies = ResolvingDataSource.Factory(upstream) { dataSpec ->
+            val cookie = cookieManager.getCookie(dataSpec.uri.toString())
+            if (cookie.isNullOrEmpty()) {
+                dataSpec
+            } else {
+                dataSpec.withAdditionalHeaders(mapOf("Cookie" to cookie))
+            }
+        }
+        return DefaultMediaSourceFactory(context).setDataSourceFactory(withCookies)
+    }
+
     private fun createLoadControl(): DefaultLoadControl {
         return DefaultLoadControl.Builder()
             .setBufferDurationsMs(
