@@ -215,7 +215,7 @@ export function openShareModal(file, isVideo, isAudio) {
             <div class="media-container">
                 ${mediaPreview}
             </div>
-            <div class="filename">${filename}</div>
+            <div class="filename">${escapeHtml(filename)}</div>
             
             <div class="error" id="share-error"></div>
             <div class="success" id="share-success"></div>
@@ -454,7 +454,12 @@ export function openShareModal(file, isVideo, isAudio) {
                     setThreadActive(replyChecked);
                 }
 
-                showSuccess(`Shared successfully! <a href="${data.postUrl}" target="_blank">View post</a>`);
+                // postUrl comes from the remote server: only allow http(s) and escape for the attribute
+                const postUrl = String(data.postUrl || '');
+                const safeHref = /^https?:\/\//i.test(postUrl)
+                    ? postUrl.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    : '#';
+                showSuccess(`Shared successfully! <a href="${safeHref}" target="_blank" rel="noopener noreferrer">View post</a>`);
                 submitBtn.classList.add('hidden');
                 cancelBtn.textContent = 'Close';
 

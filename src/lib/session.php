@@ -6,7 +6,9 @@ session_set_cookie_params([
     'lifetime' => $sessionLifetime,
     'path' => '/',
     'domain' => '',
-    'secure' => isset($_SERVER['HTTPS']),
+    // TLS is terminated at the reverse proxy, so also honour X-Forwarded-Proto
+    'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https',
     'httponly' => true,
     'samesite' => 'Strict'
 ]);

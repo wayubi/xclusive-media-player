@@ -71,7 +71,11 @@ export function createMediaContainer(file, index = 0) {
   } else if (isText) {
     mediaEl = createTextContainer(file, container);
   } else {
-    container.innerHTML = `<div class="text-error" style="padding:4px">Unsupported: ${file}</div>`;
+    const unsupported = document.createElement('div');
+    unsupported.className = 'text-error';
+    unsupported.style.padding = '4px';
+    unsupported.textContent = `Unsupported: ${file}`;
+    container.appendChild(unsupported);
   }
 
   addCentralOverlay(container, mediaEl, file);

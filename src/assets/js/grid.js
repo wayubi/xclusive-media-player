@@ -354,6 +354,11 @@ function finalizeGridUI(grid) {
 /**
  * Build metadata display parts
  */
+function escapeAttr(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function buildMetadataParts(meta, file) {
   const parts = [];
 
@@ -374,7 +379,7 @@ function buildMetadataParts(meta, file) {
       pathParts.forEach((segment, idx) => {
         runningPath = runningPath ? runningPath + '/' + segment : segment;
         if (idx > 0) folderPathHtml += ' > ';
-        folderPathHtml += '<span class="folder-link" data-folder-path="' + runningPath + '">' + segment + '</span>';
+        folderPathHtml += '<span class="folder-link" data-folder-path="' + escapeAttr(runningPath) + '">' + escapeAttr(segment) + '</span>';
       });
       parts.push(folderPathHtml);
     }
@@ -383,7 +388,7 @@ function buildMetadataParts(meta, file) {
   // Handle text file metadata
   if (meta.text) {
     if (meta.text.encoding) {
-      parts.push(meta.text.encoding.toUpperCase());
+      parts.push(escapeAttr(meta.text.encoding.toUpperCase()));
     }
     if (meta.filesize) {
       parts.push((meta.filesize / 1024 / 1024).toFixed(2) + ' MB');
@@ -404,7 +409,7 @@ function buildMetadataParts(meta, file) {
     parts.push((meta.filesize / 1024 / 1024).toFixed(2) + ' MB');
   }
   if (meta.video) {
-    if (meta.video.codec) parts.push(meta.video.codec);
+    if (meta.video.codec) parts.push(escapeAttr(meta.video.codec));
     if (meta.video.fps) parts.push(`${meta.video.fps.toFixed(2)} FPS`);
   }
   if (meta.bitrate) {
@@ -416,7 +421,7 @@ function buildMetadataParts(meta, file) {
     if (meta.optimizationStatus.isOptimized) {
       parts.push(`<span class="optimization-icon optimized" title="✅ Streaming optimized">⚡</span>`);
     } else {
-      const issues = meta.optimizationStatus.issues.join('; ');
+      const issues = escapeAttr(meta.optimizationStatus.issues.join('; '));
       parts.push(`<span class="optimization-icon unoptimized" title="🔧 Not optimized: ${issues}">🔧</span>`);
     }
   }

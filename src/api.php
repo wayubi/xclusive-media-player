@@ -16,6 +16,16 @@ require_once __DIR__ . '/lib/actions/TerminalAction.php';
 require_once __DIR__ . '/lib/actions/EditTextAction.php';
 require_once __DIR__ . '/lib/session.php';
 
+// Reject cross-origin requests. SameSite=Strict still sends the cookie from sibling subdomains
+// (same site, different origin), and this endpoint parses the body regardless of Content-Type.
+// Clients that don't send Sec-Fetch-Site (older browsers, native apps) are unaffected.
+$fetchSite = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? null;
+if ($fetchSite !== null && !in_array($fetchSite, ['same-origin', 'none'], true)) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Cross-site request blocked']);
+    exit;
+}
+
 if (empty($_SESSION['user_id'])) {
     http_response_code(401);
     echo json_encode(['error' => 'Unauthorized']);

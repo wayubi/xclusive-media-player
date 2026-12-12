@@ -137,7 +137,7 @@ function renderSingleFolderSelect(array $selected_parts, string $current_abs_pat
     $has_children = !empty($subfolders);
 
     $current_file_count = $folderStats[$current_abs_path]['total'] ?? 0;
-    $current_folder_name = ($is_root ? '🏠 Home' : '📂 ' . basename($current_abs_path)) . ' (' . $current_file_count . ')';
+    $current_folder_name = ($is_root ? '🏠 Home' : '📂 ' . htmlspecialchars(basename($current_abs_path))) . ' (' . $current_file_count . ')';
 
     // Build parent hierarchy
     $parents = [];
@@ -148,7 +148,7 @@ function renderSingleFolderSelect(array $selected_parts, string $current_abs_pat
         $accumulated = ($accumulated ? $accumulated . '/' : '') . $part;
         $parents[] = [
             'path' => $i === 0 ? '/' : $accumulated,
-            'label' => $i === 0 ? '🏠 Home' : '📂 ' . $part,
+            'label' => $i === 0 ? '🏠 Home' : '📂 ' . htmlspecialchars($part),
         ];
     }
     ?>
@@ -471,13 +471,13 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
         <!-- App bootstrap data -->
         <script>
             window.APP = {
-                allVideos: <?= json_encode($allFiles, JSON_UNESCAPED_SLASHES) ?>,
-                allFilesWithPaths: <?= json_encode(array_map('base64_encode', $allFilesRaw), JSON_UNESCAPED_SLASHES) ?>,
-                audioThumbs: <?= json_encode($audioThumbs, JSON_UNESCAPED_SLASHES) ?>,
-                auditStatusMap: <?= json_encode($auditStatusMap, JSON_UNESCAPED_SLASHES) ?>,
-                favoritesMap: <?= json_encode($favoritesMap, JSON_UNESCAPED_SLASHES) ?>,
+                allVideos: <?= json_encode($allFiles, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>,
+                allFilesWithPaths: <?= json_encode(array_map('base64_encode', $allFilesRaw), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>,
+                audioThumbs: <?= json_encode($audioThumbs, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>,
+                auditStatusMap: <?= json_encode($auditStatusMap, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>,
+                favoritesMap: <?= json_encode($favoritesMap, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>,
                 favoritesCount: <?= $favoritesCount ?>,
-                optimizationStatusMap: <?= json_encode($optimizationStatusMap, JSON_UNESCAPED_SLASHES) ?>,
+                optimizationStatusMap: <?= json_encode($optimizationStatusMap, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>,
                 optimizedCount: <?= $optimizedCount ?>,
                 unoptimizedCount: <?= $unoptimizedCount ?>,
                 muted: <?= $muted ? 'true' : 'false' ?>,

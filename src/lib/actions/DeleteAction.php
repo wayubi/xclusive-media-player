@@ -44,9 +44,11 @@ class DeleteAction extends ActionHandler
             $this->error('No folder path provided for recursive deletion');
         }
 
-        $fsPath = Utils::resolveWebPathForDir($folder, $this->root);
+        // resolveWebPath() (not ...ForDir) so an unresolvable path is rejected instead of
+        // silently falling back to the media root, which would delete everything.
+        $fsPath = Utils::resolveWebPath($folder, $this->root);
 
-        if (!$fsPath || !str_starts_with($fsPath, $this->root) || !is_dir($fsPath)) {
+        if (!$fsPath || $fsPath === $this->root || !str_starts_with($fsPath, $this->root) || !is_dir($fsPath)) {
             $this->error('Invalid folder path');
         }
 

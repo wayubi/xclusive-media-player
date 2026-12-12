@@ -159,7 +159,8 @@ export function performAudit(filesToAudit, webPaths, mode) {
         
         const auditText = document.getElementById('audit-text');
         if (auditText) {
-          auditText.innerHTML = `<span class="text-error">❌ Error: ${data.error}</span>`;
+          auditText.textContent = `❌ Error: ${data.error}`;
+          auditText.classList.add('text-error');
         }
       } else {
         console.log('Audit failed but user navigated away - not reverting stale changes');

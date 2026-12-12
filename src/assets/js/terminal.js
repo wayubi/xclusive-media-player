@@ -356,7 +356,7 @@ function showHelp() {
   printToTerminal('Notes:', 'warning');
   printToTerminal('  - Full bash shell with pipes, wildcards, and redirects');
   printToTerminal('  - All paths relative to current directory');
-  printToTerminal('  - Jailed to /volumes for security');
+  printToTerminal('  - Runs as a full shell on the server (starts in /volumes) - not a sandbox');
   printToTerminal('  - All commands have audit trail in /var/www/jobs');
   printToTerminal('');
   printToTerminal('Video Dedup Commands:', 'info');
