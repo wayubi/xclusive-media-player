@@ -168,3 +168,75 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.5px;
 }
+
+/* ── Tiles, round two: viewfinder brackets, scanlines, channel tags ── */
+.video-container {
+  border-radius: 3px;
+  border-color: rgba(var(--accent-rgb), 0.22);
+}
+
+/* One overlay does it all: corner brackets, faint scanlines, bottom scrim.
+   (Tiles playing audio use ::after for their glow instead.) */
+.video-container:not(.audio-active)::after {
+  --b: rgba(94, 242, 255, 0.9);
+  --l: 14px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--b), var(--b)) 7px 7px / var(--l) 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) 7px 7px / 2px var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) calc(100% - 7px) 7px / var(--l) 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) calc(100% - 7px) 7px / 2px var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) 7px calc(100% - 7px) / var(--l) 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) 7px calc(100% - 7px) / 2px var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) calc(100% - 7px) calc(100% - 7px) / var(--l) 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) calc(100% - 7px) calc(100% - 7px) / 2px var(--l) no-repeat,
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.045) 0, rgba(0, 0, 0, 0.045) 1px, transparent 1px, transparent 4px),
+    linear-gradient(to top, rgba(2, 5, 12, 0.7), transparent 34%);
+  opacity: 0.75;
+  transition: opacity 0.25s ease, background-size 0.25s ease;
+}
+
+@media (hover: hover) {
+  .video-container:not(.audio-active):hover::after {
+    --b: rgba(255, 79, 216, 0.95);
+    --l: 24px;
+    opacity: 1;
+  }
+}
+
+/* channel tag */
+.tile-number {
+  bottom: 14px;
+  right: 14px;
+}
+.tile-number::before {
+  content: 'CH ';
+  opacity: 0.55;
+  letter-spacing: 1.5px;
+}
+
+/* favorite: square HUD button */
+.favorite-heart {
+  top: 14px;
+  left: 14px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: rgba(3, 6, 14, 0.7);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+}
+.favorite-heart.favorited { border-color: rgba(var(--accent-secondary-rgb), 0.8); }
+
+.video-container.unaudited::before,
+.video-container.selected-for-delete::before {
+  top: 14px;
+  right: 14px;
+}
