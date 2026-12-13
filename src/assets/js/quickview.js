@@ -1,3 +1,4 @@
+import { paintFitBackdrop, clearFitBackdrop, startLiveBackdrop } from './fitBackdrop.js';
 // quickview.js - In-grid quick view: expand a single selected tile with motion
 
 let activeContainer = null;
@@ -5,6 +6,7 @@ let placeholder = null;
 let backdrop = null;
 let generation = 0;
 let collapseTimer = null;
+let stopLive = null;
 
 export function isQuickViewActive() {
   return activeContainer !== null;
@@ -71,6 +73,7 @@ export function showQuickView(index) {
   container.style.width = rect.width + 'px';
   container.style.height = rect.height + 'px';
   container.classList.add('quick-view');
+  fillQuickViewMargins(container);
 
   const bd = ensureBackdrop(grid);
 
@@ -146,9 +149,37 @@ export function hideQuickView(immediate = false) {
   }, 800);
 }
 
+function fillQuickViewMargins(container) {
+  const wanted = () => container.classList.contains('quick-view');
+  const video = container.querySelector('video');
+  if (video) {
+    if (video.readyState >= 2) {
+      video.classList.add('fit-ready');
+    } else {
+      video.addEventListener('loadeddata', () => {
+        if (!wanted()) return;
+        video.classList.add('fit-ready');
+        paintFitBackdrop(container, wanted);
+      }, { once: true });
+    }
+  }
+  paintFitBackdrop(container, wanted);
+  // One tile only, so a live fill is cheap here
+  if (stopLive) stopLive();
+  stopLive = startLiveBackdrop(container);
+}
+
+// Fit mode (C) keeps its own margin fill; otherwise remove ours when the tile collapses
+function releaseQuickViewMargins(container) {
+  if (stopLive) { stopLive(); stopLive = null; }
+  const grid = document.getElementById('grid');
+  if (container && !(grid && grid.classList.contains('no-object-fit'))) clearFitBackdrop(container);
+}
+
 function finalizeCollapse(container, ph, bd) {
   if (container) {
     container.classList.remove('quick-view');
+    releaseQuickViewMargins(container);
     container.style.transition = '';
     container.style.top = '';
     container.style.left = '';
@@ -172,6 +203,7 @@ export function resetQuickView() {
 
   if (activeContainer) {
     activeContainer.classList.remove('quick-view');
+    releaseQuickViewMargins(activeContainer);
     activeContainer.style.transition = '';
     activeContainer.style.top = '';
     activeContainer.style.left = '';
