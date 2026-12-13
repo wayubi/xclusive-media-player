@@ -59,18 +59,18 @@ unset($_SESSION['flash_error']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0a0a0f">
+    <meta name="theme-color" content="#04070f">
     <title>Sign In — Xclusive Media Player</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="stylesheet" href="/assets/css/app.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body class="login-body">
     <div class="login-card">
         <div class="login-header">
-            <div class="login-logo">▶</div>
+            <div class="login-logo"><img src="/favicon.svg?v=2" alt="" width="52" height="52"></div>
             <h1 class="login-title">Xclusive Media</h1>
             <p class="login-subtitle">Sign in to continue</p>
         </div>
