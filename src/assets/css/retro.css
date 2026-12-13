@@ -768,3 +768,47 @@ html, body {
   .fm-trigger { min-width: 0; max-width: none; }
   .fm-item { padding: 12px 10px; font-size: 0.9rem; }
 }
+
+/* ───────── Grid picker: one control for columns x rows ───────── */
+#options-form select.gp-native { display: none !important; }
+.gp { display: none; flex-shrink: 0; }
+@media (min-width: 500px) { .gp { display: block; } }
+#options-form .gp-trigger { display: inline-flex; align-items: center; gap: 8px; min-width: 96px; }
+.gp-trigger .gp-label { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.gp-trigger .i:first-child { color: var(--accent); }
+.gp-trigger .i:last-child { width: 1em; height: 1em; opacity: 0.7; transition: transform 0.2s; }
+.gp-trigger[aria-expanded="true"] .i:last-child { transform: rotate(180deg); }
+
+.gp-panel {
+  position: fixed;
+  z-index: var(--z-fullscreen);
+  padding: 14px 14px 10px;
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.06), transparent 70px), rgba(4, 8, 16, 0.97);
+  border: 1px solid var(--border-glow);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  font-family: var(--font-mono);
+  animation: fm-in 0.14s ease-out;
+}
+.gp-grid { display: grid; grid-template-columns: repeat(6, 30px); gap: 4px; }
+.gp-cell {
+  width: 30px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  background: rgba(var(--accent-rgb), 0.03);
+  cursor: pointer;
+  transition: background 0.08s, border-color 0.08s;
+}
+.gp-cell.cur { border-color: rgba(var(--accent-rgb), 0.55); }
+.gp-cell.on {
+  background: rgba(var(--accent-secondary-rgb), 0.4);
+  border-color: var(--accent-secondary);
+}
+.gp-read { margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary); text-align: center; }
+.gp-read b { color: var(--accent); font-weight: 600; letter-spacing: 1px; margin-right: 6px; }
+.gp-hint { margin-top: 2px; font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(94, 242, 255, 0.35); text-align: center; }
+
+@media (pointer: coarse) {
+  .gp-grid { grid-template-columns: repeat(6, 42px); gap: 6px; }
+  .gp-cell { width: 42px; height: 34px; }
+}
