@@ -7,6 +7,7 @@ import { setVhUnit } from './utils.js';
 import { initTerminal } from './terminal.js';
 import { initFolderMenu } from './folderMenu.js';
 import { initGridPicker } from './gridPicker.js';
+import { initSortMenu } from './sortMenu.js';
 
 // Bootstrap from PHP — deferred after paint
 document.addEventListener('DOMContentLoaded', () => {
@@ -25,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     initFolderMenu();
     initGridPicker();
+    initSortMenu();
     renderGrid();
 
     if (state.permissions.includes('terminal')) {

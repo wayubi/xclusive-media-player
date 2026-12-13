@@ -812,3 +812,22 @@ html, body {
   .gp-grid { grid-template-columns: repeat(6, 42px); gap: 6px; }
   .gp-cell { width: 42px; height: 34px; }
 }
+
+/* ───────── Sort menu ───────── */
+#options-form select.sm-native { display: none !important; }
+.sm { flex-shrink: 0; }
+@media (max-width: 500px) { .sm { display: none; } }
+#options-form .sm-trigger { display: inline-flex; align-items: center; gap: 8px; min-width: 130px; justify-content: flex-start; }
+.sm-trigger .sm-label { flex: 1; text-align: left; }
+.sm-trigger .i:first-child { color: var(--accent); }
+.sm-trigger .i:last-child { width: 1em; height: 1em; opacity: 0.7; transition: transform 0.2s; }
+.sm-trigger[aria-expanded="true"] .i:last-child { transform: rotate(180deg); }
+
+.sm-panel { min-width: 330px; }
+.sm-item .sm-field { font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; margin-right: 4px; }
+.sm-item > .i:last-child { width: 1em; height: 1em; color: var(--text-secondary); }
+.sm-item.current { border-left-color: var(--accent-secondary); }
+.sm-item.current .fm-name { color: var(--accent); }
+.sm-item.current > .i:last-child { color: var(--accent-secondary); }
+
+@media (max-width: 768px) { .sm-panel { width: calc(100vw - 16px); } }
