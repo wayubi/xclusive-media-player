@@ -5,6 +5,7 @@ import { renderGrid } from './grid.js';
 import { setupEventListeners } from './events.js';
 import { setVhUnit } from './utils.js';
 import { initTerminal } from './terminal.js';
+import { initFolderMenu } from './folderMenu.js';
 
 // Bootstrap from PHP — deferred after paint
 document.addEventListener('DOMContentLoaded', () => {
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setVhUnit();
     setupEventListeners();
+    initFolderMenu();
     renderGrid();
 
     if (state.permissions.includes('terminal')) {

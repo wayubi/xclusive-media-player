@@ -157,18 +157,18 @@ function renderSingleFolderSelect(array $selected_parts, string $current_abs_pat
     ?>
     <select name="goto_folder" id="folder-select" class="folder-select-mobile"
             onchange="this.form.submit()">
-        <option value="" disabled selected>
+        <option value="" disabled selected data-kind="current" data-home="<?= $is_root ? '1' : '0' ?>">
             <?= $current_folder_name ?><?= $has_children || !$is_root ? ' ▾' : '' ?>
         </option>
 
         <?php if (!$is_root): ?>
             <?php foreach ($parents as $p): ?>
-                <option value="<?= htmlspecialchars($p['path']) ?>">
+                <option value="<?= htmlspecialchars($p['path']) ?>" data-kind="<?= $p['path'] === '/' ? 'home' : 'parent' ?>">
                     <?= $p['label'] ?>
                 </option>
             <?php endforeach; ?>
             <?php if ($has_children): ?>
-            <option disabled>──────────</option>
+            <option disabled data-kind="sep">──────────</option>
             <?php endif; ?>
         <?php endif; ?>
 
@@ -184,22 +184,22 @@ function renderSingleFolderSelect(array $selected_parts, string $current_abs_pat
             if (in_array('audit', $permissions)) {
                 switch ($subfolder_status) {
                     case 'all_audited':
-                        $subfolder_icon = in_array('optimize', $permissions) && $stats['unoptimized'] > 0 ? '[opt]' : '[ok]';
+                        $subfolder_state = in_array('optimize', $permissions) && $stats['unoptimized'] > 0 ? 'opt' : 'ok';
                         break;
                     case 'some_audited':
-                        $subfolder_icon = '[!]';
+                        $subfolder_state = 'partial';
                         break;
                     case 'none_audited':
                     default:
-                        $subfolder_icon = $subfolder_file_count === 0 ? '[--]' : '[new]';
+                        $subfolder_state = $subfolder_file_count === 0 ? 'empty' : 'new';
                         break;
                 }
             } else {
-                $subfolder_icon = $subfolder_file_count === 0 ? '[--]' : '';
+                $subfolder_state = $subfolder_file_count === 0 ? 'empty' : 'none';
             }
         ?>
-            <option value="<?= htmlspecialchars($folder) ?>">
-                <?= $subfolder_icon ?> <?= htmlspecialchars($folder) ?> (<?= $subfolder_file_count ?>)
+            <option value="<?= htmlspecialchars($folder) ?>" data-kind="folder" data-state="<?= $subfolder_state ?>">
+                <?= htmlspecialchars($folder) ?> (<?= $subfolder_file_count ?>)
             </option>
         <?php endforeach; ?>
     </select>

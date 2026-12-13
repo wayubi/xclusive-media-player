@@ -23,4 +23,7 @@
   <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" fill="currentColor"/></symbol>
   <symbol id="i-ff" viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM13 5l8 7-8 7z" fill="currentColor"/></symbol>
   <symbol id="i-rw" viewBox="0 0 24 24"><path d="M20 5l-8 7 8 7zM11 5l-8 7 8 7z" fill="currentColor"/></symbol>
+  <symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-search-i" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></symbol>
 </svg>
