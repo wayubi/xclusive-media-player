@@ -1,4 +1,5 @@
 // events.js - Event listeners and handlers
+import { ico } from './icons.js';
 import { state } from './state.js';
 import { nextGrid, prevGrid, renderGrid, navigateToParentFolder, navigateToFileFolder } from './grid.js';
 import { playAll, shufflePlay } from './fullscreen.js';
@@ -244,9 +245,9 @@ function showSeekFeedback(container, direction, seconds) {
   // Create feedback element (styles are defined in CSS)
   const feedback = document.createElement('div');
   feedback.className = 'seek-feedback';
-  const arrow = direction > 0 ? '⏩' : '⏪';
+  const arrow = direction > 0 ? ico('ff') : ico('rw');
   const sign = direction > 0 ? '+' : '-';
-  feedback.textContent = `${arrow} ${sign}${seconds}s`;
+  feedback.innerHTML = `${arrow} ${sign}${Number(seconds)}s`;
   
   container.appendChild(feedback);
   
@@ -279,7 +280,7 @@ function setupGlobalControls() {
 function toggleMute() {
   state.muted = !state.muted;
   const btn = document.getElementById('mute-button');
-  if (btn) btn.innerHTML = state.muted ? '🔇' : '🔊';
+  if (btn) btn.innerHTML = state.muted ? ico('mute') : ico('sound');
   const mutedInput = document.querySelector('input[name="muted"]');
   if (mutedInput) mutedInput.value = state.muted ? 'true' : 'false';
   if (state.muted) state.lastFullscreen = { file: null, time: 0 };

@@ -1,4 +1,7 @@
 <?php
+function ico(string $name): string {
+    return '<svg class="i" aria-hidden="true"><use href="#i-' . htmlspecialchars($name) . '"/></svg>';
+}
 
 require_once __DIR__ . '/lib/UserDatabase.php';
 require_once __DIR__ . '/lib/session.php';
@@ -137,7 +140,7 @@ function renderSingleFolderSelect(array $selected_parts, string $current_abs_pat
     $has_children = !empty($subfolders);
 
     $current_file_count = $folderStats[$current_abs_path]['total'] ?? 0;
-    $current_folder_name = ($is_root ? '🏠 Home' : '📂 ' . htmlspecialchars(basename($current_abs_path))) . ' (' . $current_file_count . ')';
+    $current_folder_name = ($is_root ? 'Home' : htmlspecialchars(basename($current_abs_path))) . ' (' . $current_file_count . ')';
 
     // Build parent hierarchy
     $parents = [];
@@ -148,7 +151,7 @@ function renderSingleFolderSelect(array $selected_parts, string $current_abs_pat
         $accumulated = ($accumulated ? $accumulated . '/' : '') . $part;
         $parents[] = [
             'path' => $i === 0 ? '/' : $accumulated,
-            'label' => $i === 0 ? '🏠 Home' : '📂 ' . htmlspecialchars($part),
+            'label' => $i === 0 ? 'Home' : htmlspecialchars($part),
         ];
     }
     ?>
@@ -181,18 +184,18 @@ function renderSingleFolderSelect(array $selected_parts, string $current_abs_pat
             if (in_array('audit', $permissions)) {
                 switch ($subfolder_status) {
                     case 'all_audited':
-                        $subfolder_icon = in_array('optimize', $permissions) && $stats['unoptimized'] > 0 ? '🔧' : '✅';
+                        $subfolder_icon = in_array('optimize', $permissions) && $stats['unoptimized'] > 0 ? '[opt]' : '[ok]';
                         break;
                     case 'some_audited':
-                        $subfolder_icon = '⚠️';
+                        $subfolder_icon = '[!]';
                         break;
                     case 'none_audited':
                     default:
-                        $subfolder_icon = $subfolder_file_count === 0 ? '📁' : '🆕';
+                        $subfolder_icon = $subfolder_file_count === 0 ? '[--]' : '[new]';
                         break;
                 }
             } else {
-                $subfolder_icon = $subfolder_file_count === 0 ? '📁' : '📂';
+                $subfolder_icon = $subfolder_file_count === 0 ? '[--]' : '';
             }
         ?>
             <option value="<?= htmlspecialchars($folder) ?>">
@@ -323,6 +326,7 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
     </head>
 
     <body>
+    <?php readfile(__DIR__ . '/assets/img/icons.svg'); ?>
 
         <form id="options-form" method="get" action="/"
               class="<?= !in_array('audit', $permissions) ? 'no-audit' : '' ?>">
@@ -346,7 +350,7 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
                 <a href="<?= htmlspecialchars($homeUrl) ?>"
                    class="home-btn">
                     <button type="button" title="Go to root folder">
-                        🏠
+                        <?= ico('home') ?>
                     </button>
                 </a>
 
@@ -375,20 +379,20 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
 
             <!-- Sort control -->
             <select name="sort" onchange="this.form.submit()" title="Sort order">
-                <option value="modified_desc" <?= $sort_field === 'modified' && $sort_direction === 'desc' ? 'selected' : '' ?>>🕐 Newest</option>
-                <option value="modified_asc" <?= $sort_field === 'modified' && $sort_direction === 'asc' ? 'selected' : '' ?>>🕑 Oldest</option>
-                <option value="name_asc" <?= $sort_field === 'name' && $sort_direction === 'asc' ? 'selected' : '' ?>>📛 A-Z</option>
-                <option value="name_desc" <?= $sort_field === 'name' && $sort_direction === 'desc' ? 'selected' : '' ?>>📛 Z-A</option>
-                <option value="duration_asc" <?= $sort_field === 'duration' && $sort_direction === 'asc' ? 'selected' : '' ?>>⏱️ Shortest</option>
-                <option value="duration_desc" <?= $sort_field === 'duration' && $sort_direction === 'desc' ? 'selected' : '' ?>>⏱️ Longest</option>
-                <option value="filesize_asc" <?= $sort_field === 'filesize' && $sort_direction === 'asc' ? 'selected' : '' ?>>📦 Smallest</option>
-                <option value="filesize_desc" <?= $sort_field === 'filesize' && $sort_direction === 'desc' ? 'selected' : '' ?>>📦 Largest</option>
-                <option value="resolution_asc" <?= $sort_field === 'resolution' && $sort_direction === 'asc' ? 'selected' : '' ?>>📐 Lowest Res</option>
-                <option value="resolution_desc" <?= $sort_field === 'resolution' && $sort_direction === 'desc' ? 'selected' : '' ?>>📐 Highest Res</option>
-                <option value="bitrate_asc" <?= $sort_field === 'bitrate' && $sort_direction === 'asc' ? 'selected' : '' ?>>📶 Lowest Bitrate</option>
-                <option value="bitrate_desc" <?= $sort_field === 'bitrate' && $sort_direction === 'desc' ? 'selected' : '' ?>>📶 Highest Bitrate</option>
-                <option value="fps_asc" <?= $sort_field === 'fps' && $sort_direction === 'asc' ? 'selected' : '' ?>>🎬 Lowest FPS</option>
-                <option value="fps_desc" <?= $sort_field === 'fps' && $sort_direction === 'desc' ? 'selected' : '' ?>>🎬 Highest FPS</option>
+                <option value="modified_desc" <?= $sort_field === 'modified' && $sort_direction === 'desc' ? 'selected' : '' ?>>Newest</option>
+                <option value="modified_asc" <?= $sort_field === 'modified' && $sort_direction === 'asc' ? 'selected' : '' ?>>Oldest</option>
+                <option value="name_asc" <?= $sort_field === 'name' && $sort_direction === 'asc' ? 'selected' : '' ?>>A-Z</option>
+                <option value="name_desc" <?= $sort_field === 'name' && $sort_direction === 'desc' ? 'selected' : '' ?>>Z-A</option>
+                <option value="duration_asc" <?= $sort_field === 'duration' && $sort_direction === 'asc' ? 'selected' : '' ?>>Shortest</option>
+                <option value="duration_desc" <?= $sort_field === 'duration' && $sort_direction === 'desc' ? 'selected' : '' ?>>Longest</option>
+                <option value="filesize_asc" <?= $sort_field === 'filesize' && $sort_direction === 'asc' ? 'selected' : '' ?>>Smallest</option>
+                <option value="filesize_desc" <?= $sort_field === 'filesize' && $sort_direction === 'desc' ? 'selected' : '' ?>>Largest</option>
+                <option value="resolution_asc" <?= $sort_field === 'resolution' && $sort_direction === 'asc' ? 'selected' : '' ?>>Lowest Res</option>
+                <option value="resolution_desc" <?= $sort_field === 'resolution' && $sort_direction === 'desc' ? 'selected' : '' ?>>Highest Res</option>
+                <option value="bitrate_asc" <?= $sort_field === 'bitrate' && $sort_direction === 'asc' ? 'selected' : '' ?>>Lowest Bitrate</option>
+                <option value="bitrate_desc" <?= $sort_field === 'bitrate' && $sort_direction === 'desc' ? 'selected' : '' ?>>Highest Bitrate</option>
+                <option value="fps_asc" <?= $sort_field === 'fps' && $sort_direction === 'asc' ? 'selected' : '' ?>>Lowest FPS</option>
+                <option value="fps_desc" <?= $sort_field === 'fps' && $sort_direction === 'desc' ? 'selected' : '' ?>>Highest FPS</option>
             </select>
 
             <!-- Hidden state -->
@@ -396,34 +400,34 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
 
             <!-- Action buttons -->
             <button type="button" id="mute-button" onclick="toggleMute()" title="Toggle mute">
-                <?= $muted?'🔇':'🔊' ?>
+                <?= ico($muted ? 'mute' : 'sound') ?>
             </button>
             <button type="button" id="fit-button" onclick="toggleObjectFit()" title="Toggle fit: fill / full video (C)">
-                ⛶
+                <?= ico('fullscreen') ?>
             </button>
             <?php if ($is_mobile && in_array('audit', $permissions)): ?>
             <span class="mobile-group">
             <?php endif; ?>
             <span class="status-pill status-pill-default">
-                <span onclick="playAll()" title="Play all" class="clickable">▶️</span>
-                <span onclick="shufflePlay()" title="Shuffle" class="clickable spacer-left">🔀</span>
+                <span onclick="playAll()" title="Play all" class="clickable"><?= ico('play') ?></span>
+                <span onclick="shufflePlay()" title="Shuffle" class="clickable spacer-left"><?= ico('shuffle') ?></span>
                 <?php if (in_array('favorites', $permissions)): ?>
-                <span onclick="playFavorites()" title="Play favorites" class="clickable spacer-left">❤️</span>
+                <span onclick="playFavorites()" title="Play favorites" class="clickable spacer-left"><?= ico('heart') ?></span>
                 <?php endif; ?>
             </span>
 
             <?php if (in_array('favorites', $permissions)): ?>
             <span id="favorites-text" class="status-pill status-pill-fav">
-                <span id="favorites-count" title="Click to filter favorites">❤️ <?= $favoritesCount ?></span>
+                <span id="favorites-count" title="Click to filter favorites"><?= ico('heart') ?> <?= $favoritesCount ?></span>
             </span>
             <?php endif; ?>
 
             <?php if (in_array('audit', $permissions)): ?>
             <span id="audit-text" class="status-pill status-pill-audit">
                 <?php if ($latestAuditDate): ?>
-                    📅 <?= htmlspecialchars($latestAuditDate) ?> • ✅ <?= $auditCount ?> • <span id="unaudited-count" title="Click to filter unaudited files">⚠️ <?= $unAuditedCount ?></span>
+                    <?= ico('calendar') ?> <?= htmlspecialchars($latestAuditDate) ?> • <?= ico('check-circle') ?> <?= $auditCount ?> • <span id="unaudited-count" title="Click to filter unaudited files"><?= ico('warn') ?> <?= $unAuditedCount ?></span>
                 <?php else: ?>
-                    <span id="unaudited-count" title="Click to filter unaudited files">⚠️ Not audited</span>
+                    <span id="unaudited-count" title="Click to filter unaudited files"><?= ico('warn') ?> Not audited</span>
                 <?php endif; ?>
             </span>
             <?php endif; ?>
@@ -435,7 +439,7 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
             <!-- Optimization status -->
             <span id="optimization-text" class="status-pill status-pill-opt"
             " data-initial-unoptimized="<?= $unoptimizedCount ?>" data-initial-optimized="<?= $optimizedCount ?>">
-                <span id="optimization-status-text" title="Checking optimization status...">⏳ Scanning...</span>
+                <span id="optimization-status-text" title="Checking optimization status..."><?= ico('hourglass') ?> Scanning...</span>
             </span>
             <?php endif; ?>
         </form>
@@ -448,7 +452,7 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
             <div class="search-container">
                 <input type="text"
                        id="search-input" class="search-field"
-                       placeholder="🔍 Search files and folders... (Press Enter)"
+                       placeholder="Search files and folders... (Press Enter)"
                        autocomplete="off"
                        spellcheck="false" />
                 <button id="search-clear" class="search-btn" title="Clear search">✕</button>

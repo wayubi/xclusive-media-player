@@ -1,4 +1,5 @@
 // mediaContainer.js - Create media containers for grid
+import { ico } from './icons.js';
 import { state } from './state.js';
 import { mediaPool } from './mediaPool.js';
 import { addCentralOverlay, addFileInfoOverlay } from './ui.js';
@@ -28,7 +29,7 @@ export function createMediaContainer(file, index = 0) {
     const heart = document.createElement('div');
     heart.className = 'favorite-heart';
     const isFavorited = state.isFavorited(file);
-    heart.textContent = isFavorited ? '❤️' : '🤍';
+    heart.innerHTML = isFavorited ? ico('heart') : ico('heart-o');
     if (isFavorited) {
       heart.classList.add('favorited');
     }
@@ -109,9 +110,8 @@ export function transformToUnsupportedVideo(container, file) {
   if (centralOverlay) {
     const buttons = centralOverlay.querySelectorAll('button');
     buttons.forEach(btn => {
-      const btnText = btn.innerHTML;
-      const isFullscreen = btnText === '⛶';
-      const isMute = btnText === '🔇' || btnText === '🔊';
+      const isFullscreen = btn.dataset.icon === 'fullscreen';
+      const isMute = btn.classList.contains('mute-btn');
       if (isFullscreen || isMute) {
         btn.remove();
       }
@@ -133,7 +133,7 @@ export function transformToUnsupportedVideo(container, file) {
     // Warning overlay
     const warning = document.createElement('div');
     warning.className = 'unsupported-video-warning';
-    warning.innerHTML = '⚠️ Not Playable';
+    warning.innerHTML = ico('warn') + ' Not Playable';
     wrapper.appendChild(warning);
 
     // Format badge with codec name or error status
@@ -194,7 +194,7 @@ function createUnsupportedPlaceholder(container, file) {
   // Warning overlay
   const warning = document.createElement('div');
   warning.className = 'unsupported-video-warning';
-  warning.innerHTML = '⚠️ Not Playable';
+  warning.innerHTML = ico('warn') + ' Not Playable';
   wrapper.appendChild(warning);
 
   // Format badge with codec name or error status
@@ -248,7 +248,7 @@ function createTextContainer(file, container) {
   // Initial placeholder
   const placeholder = document.createElement('div');
   placeholder.className = 'text-file-placeholder';
-  placeholder.innerHTML = '📄 Loading...';
+  placeholder.innerHTML = ico('file') + ' Loading...';
   wrapper.appendChild(placeholder);
 
   container.appendChild(wrapper);
@@ -284,7 +284,7 @@ export function loadTextContent(wrapper) {
       wrapper.appendChild(pre);
     })
     .catch(() => {
-      wrapper.innerHTML = '<div class="text-file-placeholder text-error">❌ Error loading file</div>';
+      wrapper.innerHTML = '<div class="text-file-placeholder text-error">' + ico('error') + ' Error loading file</div>';
     });
 }
 
@@ -323,7 +323,7 @@ export function showTextFullscreen(file) {
 
   const saveBtn = document.createElement('button');
   saveBtn.className = 'text-action-save';
-  saveBtn.textContent = '💾 Save';
+  saveBtn.innerHTML = ico('save') + ' Save';
   saveBtn.disabled = true;
   actionButtons.appendChild(saveBtn);
 
@@ -392,22 +392,22 @@ export function showTextFullscreen(file) {
       if (result.status === 'success') {
         originalContent = newContent;
         hasChanges = false;
-        saveBtn.textContent = '💾 Saved!';
+        saveBtn.innerHTML = ico('save') + ' Saved!';
         saveBtn.disabled = true;
         cancelBtn.disabled = true;
 
         setTimeout(() => {
-          saveBtn.textContent = '💾 Save';
+          saveBtn.innerHTML = ico('save') + ' Save';
           document.removeEventListener('keydown', keyHandler);
           container.remove();
         }, 800);
       } else {
-        saveBtn.textContent = '💾 Save';
+        saveBtn.innerHTML = ico('save') + ' Save';
         saveBtn.disabled = false;
         alert('Failed to save: ' + (result.error || 'Unknown error'));
       }
     } catch (err) {
-      saveBtn.textContent = '💾 Save';
+      saveBtn.innerHTML = ico('save') + ' Save';
       saveBtn.disabled = false;
       alert('Error saving file: ' + err.message);
     }

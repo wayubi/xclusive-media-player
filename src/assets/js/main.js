@@ -1,4 +1,5 @@
 // main.js - Entry point and initialization
+import { ico } from './icons.js';
 import { state } from './state.js';
 import { renderGrid } from './grid.js';
 import { setupEventListeners } from './events.js';
@@ -14,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Keep the server-rendered mute controls in sync with the stored preference
     const muteBtn = document.getElementById('mute-button');
-    if (muteBtn) muteBtn.innerHTML = state.muted ? '🔇' : '🔊';
+    if (muteBtn) muteBtn.innerHTML = state.muted ? ico('mute') : ico('sound');
     const mutedInput = document.querySelector('input[name="muted"]');
     if (mutedInput) mutedInput.value = state.muted ? 'true' : 'false';
 

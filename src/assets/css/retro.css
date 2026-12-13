@@ -591,3 +591,59 @@ html, body {
 .text-editor { color: #e6fbff; caret-color: var(--accent-secondary); }
 .text-editor::selection { background: rgba(var(--accent-secondary-rgb), 0.4); }
 .text-loading { font-family: var(--font-mono); color: var(--accent); letter-spacing: 2px; }
+
+/* ── Icon colours: one phosphor family, status colours where they carry meaning ── */
+#options-form button .i,
+.central-overlay button .i { width: 1.25em; height: 1.25em; }
+.favorite-heart .i { width: 1em; height: 1em; display: block; }
+.favorite-heart:not(.favorited) .i { stroke-width: 2.2; }
+
+.status-pill .i { color: var(--accent); }
+.status-pill-fav .i,
+#favorites-count .i { color: var(--accent-secondary); }
+.status-pill-audit .i[class] { color: var(--accent); }
+#audit-text .i:nth-of-type(2) { color: var(--color-success); }
+#unaudited-count .i { color: var(--color-new); }
+.status-pill-opt .i { color: var(--text-secondary); }
+.optimization-icon .i { width: 1.15em; height: 1.15em; }
+.optimization-icon.optimized .i { color: var(--color-success); }
+.optimization-icon.unoptimized .i { color: var(--color-warning); }
+.audit-new-badge .i { color: var(--color-new); width: 0.9em; height: 0.9em; }
+.unsupported-video-warning .i { color: var(--color-new); }
+.delete-modal-icon .i { width: 1em; height: 1em; color: #ff5c70; stroke-width: 1.6; }
+#share-modal h2 .i { color: var(--accent-secondary); }
+#share-modal .file-icon .i { width: 1em; height: 1em; color: var(--accent); stroke-width: 1.6; }
+.seek-feedback .i { vertical-align: -0.15em; }
+.text-file-placeholder .i { margin-right: 6px; }
+.fs-touch-btn .i { width: 1.2em; height: 1.2em; }
+#mute-button .i, #fit-button .i, .home-btn .i { color: var(--accent); }
+#options-form button:hover .i { color: #fff; }
+.status-pill .i { margin-right: 0.35em; }
+.status-pill .clickable .i { margin-right: 0; }
+
+/* ── Hover buttons: quiet by default, colour only on hover ── */
+.central-overlay button {
+  color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(3, 7, 16, 0.72);
+  box-shadow: none;
+}
+.central-overlay button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.16);
+  box-shadow: none;
+}
+.central-overlay button[title="Select/Delete"]:hover {
+  color: #ff5c70;
+  border-color: #ff5c70;
+  background: rgba(255, 92, 112, 0.16);
+}
+.central-overlay button[data-selected="true"],
+.central-overlay button[data-selected="true"]:hover {
+  color: #fff;
+  background: rgba(255, 92, 112, 0.7);
+  border-color: #ff5c70;
+  box-shadow: none;
+}
+.central-overlay button:disabled { opacity: 0.6; }

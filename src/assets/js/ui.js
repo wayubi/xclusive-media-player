@@ -1,4 +1,5 @@
 // ui.js - UI components and overlay creation
+import { ico } from './icons.js';
 import { state } from './state.js';
 import { startFullscreenFrom } from './fullscreen.js';
 import { renderGrid } from './grid.js';
@@ -26,12 +27,12 @@ function showScaryDeleteConfirmation() {
 
     // Warning icon
     const icon = document.createElement('div');
-    icon.textContent = '⚠️';
+    icon.innerHTML = ico('warn');
     icon.className = 'delete-modal-icon';
 
     // Title
     const title = document.createElement('h2');
-    title.textContent = '⚠️ DANGER ZONE ⚠️';
+    title.textContent = 'DANGER ZONE';
     title.className = 'delete-modal-title';
 
     // Warning text
@@ -476,7 +477,7 @@ export function addFileInfoOverlay(container, file, isAudited) {
   // Add audit status indicator
   if (!isAudited) {
     const auditStatus = document.createElement('div');
-    auditStatus.textContent = '⚠️ NEW';
+    auditStatus.innerHTML = ico('new') + ' NEW';
     auditStatus.className = 'audit-new-badge';
     overlay.appendChild(filenameElem);
     overlay.appendChild(auditStatus);
@@ -513,7 +514,8 @@ export function addCentralOverlay(container, mediaEl, file) {
   // Fullscreen/View button - skip for unsupported videos
   if (!isUnsupported) {
     const fsBtn = document.createElement('button');
-    fsBtn.innerHTML = '⛶';
+    fsBtn.innerHTML = ico('fullscreen');
+    fsBtn.dataset.icon = 'fullscreen';
     fsBtn.title = isTextFile ? 'View Fullscreen' : 'Fullscreen';
     fsBtn.onclick = e => {
       e.stopPropagation();
@@ -539,7 +541,7 @@ export function addCentralOverlay(container, mediaEl, file) {
   // Go to the file's folder (touch equivalent of the G hotkey)
   if (!isTextFile) {
     const folderBtn = document.createElement('button');
-    folderBtn.innerHTML = '📂';
+    folderBtn.innerHTML = ico('folder');
     folderBtn.title = 'Go to folder';
     folderBtn.onclick = e => {
       e.stopPropagation();
@@ -553,7 +555,7 @@ export function addCentralOverlay(container, mediaEl, file) {
     const isVideo = mediaEl.tagName === 'VIDEO';
     const isAudio = mediaEl.tagName === 'AUDIO';
     const shareBtn = document.createElement('button');
-    shareBtn.innerHTML = '📤';
+    shareBtn.innerHTML = ico('share');
     shareBtn.title = 'Share to Mastodon';
     shareBtn.onclick = e => {
       e.stopPropagation();
@@ -602,7 +604,7 @@ function createSelectButton(file) {
 
 function createAuditButton(file, container) {
   const auditBtn = document.createElement('button');
-  auditBtn.innerHTML = '📋';
+  auditBtn.innerHTML = ico('audit');
   auditBtn.title = 'Audit this file';
   
   auditBtn.onclick = async (e) => {
@@ -612,7 +614,7 @@ function createAuditButton(file, container) {
     const auditContext = state.startAuditContext();
     
     // Immediate visual feedback - change button appearance
-    auditBtn.innerHTML = '⏳';
+    auditBtn.innerHTML = ico('hourglass');
     auditBtn.disabled = true;
     
     // Get the filesystem path for this file using the map
@@ -620,9 +622,9 @@ function createAuditButton(file, container) {
     const fsPath = state.webToFsPathMap[webPath];
     
     if (!fsPath) {
-      auditBtn.innerHTML = '❌';
+      auditBtn.innerHTML = ico('error');
       setTimeout(() => {
-        auditBtn.innerHTML = '📋';
+        auditBtn.innerHTML = ico('audit');
         auditBtn.disabled = false;
       }, 1500);
       console.error('Could not find filesystem path for:', webPath);
@@ -664,9 +666,9 @@ function createAuditButton(file, container) {
             module.updateAuditDisplay();
           });
           
-          auditBtn.innerHTML = '❌';
+          auditBtn.innerHTML = ico('error');
           setTimeout(() => {
-            auditBtn.innerHTML = '📋';
+            auditBtn.innerHTML = ico('audit');
             auditBtn.disabled = false;
           }, 1500);
           
@@ -685,7 +687,7 @@ function createAuditButton(file, container) {
         auditBtn.innerHTML = '✓';
         
         setTimeout(() => {
-          auditBtn.innerHTML = '📋';
+          auditBtn.innerHTML = ico('audit');
           auditBtn.disabled = false;
         }, 1500);
       }
@@ -704,9 +706,9 @@ function createAuditButton(file, container) {
         });
         
         console.error('Audit failed:', err);
-        auditBtn.innerHTML = '❌';
+        auditBtn.innerHTML = ico('error');
         setTimeout(() => {
-          auditBtn.innerHTML = '📋';
+          auditBtn.innerHTML = ico('audit');
           auditBtn.disabled = false;
         }, 1500);
         
@@ -723,7 +725,7 @@ function createAuditButton(file, container) {
 function createMuteButton(mediaEl) {
   const muteBtn = document.createElement('button');
   muteBtn.className = 'mute-btn';
-  muteBtn.innerHTML = mediaEl.muted ? '🔇' : '🔊';
+  muteBtn.innerHTML = mediaEl.muted ? ico('mute') : ico('sound');
   muteBtn.title = 'Toggle mute';
   
   muteBtn.onclick = e => {
@@ -742,7 +744,7 @@ export function syncMuteIcons() {
   document.querySelectorAll('#grid .video-container').forEach(container => {
     const media = container.querySelector('video, audio');
     const btn = container.querySelector('.mute-btn');
-    if (media && btn) btn.innerHTML = media.muted ? '🔇' : '🔊';
+    if (media && btn) btn.innerHTML = media.muted ? ico('mute') : ico('sound');
     container.classList.toggle('audio-active', !!media && !media.muted && !state.muted);
   });
 }

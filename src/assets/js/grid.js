@@ -1,4 +1,5 @@
 // grid.js - Grid rendering and navigation
+import { ico } from './icons.js';
 import { state } from './state.js';
 import { mediaPool } from './mediaPool.js';
 import { mediaQueue } from './mediaQueue.js';
@@ -424,10 +425,10 @@ function buildMetadataParts(meta, file) {
   // Add optimization status icon
   if (meta.optimizationStatus) {
     if (meta.optimizationStatus.isOptimized) {
-      parts.push(`<span class="optimization-icon optimized" title="✅ Streaming optimized">⚡</span>`);
+      parts.push(`<span class="optimization-icon optimized" title="Streaming optimized">${ico('bolt')}</span>`);
     } else {
       const issues = escapeAttr(meta.optimizationStatus.issues.join('; '));
-      parts.push(`<span class="optimization-icon unoptimized" title="🔧 Not optimized: ${issues}">🔧</span>`);
+      parts.push(`<span class="optimization-icon unoptimized" title="Not optimized: ${issues}">${ico('wrench')}</span>`);
     }
   }
 
@@ -572,15 +573,15 @@ export function updateOptimizationDisplay() {
   optimizationContainer.classList.remove('opt-scanning', 'opt-ok', 'opt-warn');
 
   if (stats.unoptimized === 0 && stats.optimized === 0) {
-    optimizationText.textContent = '⏳ Scanning...';
+    optimizationText.innerHTML = ico('hourglass') + ' Scanning...';
     optimizationText.title = 'Checking optimization status...';
     optimizationContainer.classList.add('opt-scanning');
   } else if (stats.unoptimized === 0) {
-    optimizationText.textContent = '⚡ All optimized';
+    optimizationText.innerHTML = ico('bolt') + ' All optimized';
     optimizationText.title = 'All videos are streaming optimized';
     optimizationContainer.classList.add('opt-ok');
   } else {
-    optimizationText.textContent = `🔧 ${stats.unoptimized} need optimization`;
+    optimizationText.innerHTML = `${ico('wrench')} ${Number(stats.unoptimized)} need optimization`;
     optimizationText.title = 'Click to filter unoptimized files';
     optimizationContainer.classList.add('opt-warn');
   }

@@ -1,4 +1,5 @@
 // favorites.js - Favorites functionality
+import { ico } from './icons.js';
 import { state } from './state.js';
 import { renderGrid, updateFileCount } from './grid.js';
 import { startFullscreenPlayer } from './fullscreen.js';
@@ -14,10 +15,10 @@ export async function toggleFavorite(file, heartElement) {
 
 export function updateHeartIcon(heartElement, isFavorited) {
   if (isFavorited) {
-    heartElement.textContent = '❤️';
+    heartElement.innerHTML = ico('heart');
     heartElement.classList.add('favorited');
   } else {
-    heartElement.textContent = '🤍';
+    heartElement.innerHTML = ico('heart-o');
     heartElement.classList.remove('favorited');
   }
 }
@@ -48,7 +49,7 @@ export async function updateFavoritesDisplay() {
       if (favoritesText) {
         favoritesText.innerHTML = `
           <span id="favorites-count" title="Click to filter favorites">
-            ❤️ ${favoritesCount}
+            ${ico('heart')} ${Number(favoritesCount)}
           </span>
         `;
         

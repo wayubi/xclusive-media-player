@@ -1,4 +1,5 @@
 // share.js - Mastodon sharing functionality
+import { ico } from './icons.js';
 import { state } from './state.js';
 
 const COOKIE_DAYS = 365;
@@ -205,12 +206,12 @@ export function openShareModal(file, isVideo, isAudio) {
         mediaPreview = `<img class="media-preview" src="${file}" alt="${escapeHtml(filename)}">`;
     } else {
         // Generic file icon for non-media files
-        mediaPreview = `<div class="file-preview"><span class="file-icon">📄</span><span class="file-name">${escapeHtml(filename)}</span></div>`;
+        mediaPreview = `<div class="file-preview"><span class="file-icon">${ico('file')}</span><span class="file-name">${escapeHtml(filename)}</span></div>`;
     }
 
     shareModal.innerHTML = `
         <div class="modal-content">
-            <h2>📤 Share to Mastodon</h2>
+            <h2>${ico('share')} Share to Mastodon</h2>
             
             <div class="media-container">
                 ${mediaPreview}

@@ -1,4 +1,5 @@
 // fullscreen.js - Fullscreen player functionality
+import { ico } from './icons.js';
 import { state } from './state.js';
 import { renderGrid } from './grid.js';
 import { mediaPool } from './mediaPool.js';
@@ -221,7 +222,7 @@ function createFullscreenTouchControls(close, onDelete) {
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'fs-touch-btn';
-    del.textContent = '🗑';
+    del.innerHTML = ico('trash');
     del.title = 'Delete';
     del.addEventListener('click', onDelete);
     bar.appendChild(del);

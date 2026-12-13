@@ -1,4 +1,5 @@
 // audit.js - Audit functionality with SQLite backend
+import { ico } from './icons.js';
 import { state } from './state.js';
 import { renderGrid } from './grid.js';
 
@@ -110,7 +111,7 @@ export function performAudit(filesToAudit, webPaths, mode) {
   const auditButton = document.getElementById('audit');
   const originalText = auditButton ? auditButton.innerHTML : '';
   if (auditButton) {
-    auditButton.innerHTML = mode === 'all files' ? '⏳ ALL' : '⏳';
+    auditButton.innerHTML = mode === 'all files' ? ico('hourglass') + ' ALL' : ico('hourglass');
     auditButton.disabled = true;
   }
 
@@ -159,7 +160,7 @@ export function performAudit(filesToAudit, webPaths, mode) {
         
         const auditText = document.getElementById('audit-text');
         if (auditText) {
-          auditText.textContent = `❌ Error: ${data.error}`;
+          auditText.textContent = `Error: ${data.error}`;
           auditText.classList.add('text-error');
         }
       } else {
@@ -247,9 +248,9 @@ export function updateAuditDisplay() {
   const auditText = document.getElementById('audit-text');
   if (auditText) {
     auditText.innerHTML = `
-      📅 ${latestDate} • ✅ ${auditedCount} • 
+      ${ico('calendar')} ${latestDate} • ${ico('check-circle')} ${auditedCount} • 
       <span id="unaudited-count" title="Click to filter unaudited files">
-        ⚠️ ${unauditedCount}
+        ${ico('warn')} ${unauditedCount}
       </span>
     `;
     
