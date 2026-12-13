@@ -126,6 +126,16 @@ function setupGridNavigation() {
     // ArrowLeft/ArrowRight page the grid, mirroring wheel up/down.
     // A focused button or link keeps the arrows for D-pad focus movement.
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      // Ctrl+Left/Right seeks the popped-out tile, like Ctrl+scroll
+      if (e.ctrlKey && isQuickViewActive()) {
+        const qv = document.querySelector('#grid .video-container.quick-view');
+        if (qv) {
+          e.preventDefault();
+          seekContainer(qv, e.key === 'ArrowRight' ? 1 : -1);
+          return;
+        }
+      }
+
       // While a quick view is open, arrows move the selection within the current grid
       if (isQuickViewActive()) {
         e.preventDefault();
@@ -220,12 +230,15 @@ function seekMediaUnderCursor(e) {
   const container = element.closest('.video-container');
   if (!container) return;
   
+  seekContainer(container, e.deltaY < 0 ? -1 : 1);
+}
+
+function seekContainer(container, direction) {
   // Find video or audio element within the container
   const mediaEl = container.querySelector('video, audio');
   if (!mediaEl || !mediaEl.duration) return;
   
-  // Calculate seek direction and amount
-  const direction = e.deltaY < 0 ? -1 : 1;
+  // Calculate seek amount
   const seekAmount = direction * state.seekStepSeconds;
   
   // Clamp the new time between 0 and duration
@@ -373,6 +386,9 @@ function stopFitBackdrops() {
 }
 
 let digitLongPressDone = false;
+let lastTapIndex = -1;
+let lastTapTime = 0;
+const DOUBLE_TAP_MS = 350;
 let lastEscTime = 0;
 const ESC_DOUBLE_PRESS_THRESHOLD = 400;
 
@@ -518,6 +534,15 @@ function setupDeleteHotkeys() {
           return;
         }
         digitLongPressDone = false;
+        // Double tap on the same number pops the tile up
+        const nowTap = Date.now();
+        if (tileIndex === lastTapIndex && nowTap - lastTapTime < DOUBLE_TAP_MS) {
+          lastTapIndex = -1;
+          expandTileQuickView(tileIndex);
+          return;
+        }
+        lastTapIndex = tileIndex;
+        lastTapTime = nowTap;
         // A tap only selects; with a pop-up already open it switches to that tile
         toggleTileSelection(tileIndex, isQuickViewActive());
       }
