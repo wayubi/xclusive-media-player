@@ -571,7 +571,7 @@ export function addCentralOverlay(container, mediaEl, file) {
 
 function createSelectButton(file) {
   const selectBtn = document.createElement('button');
-  selectBtn.innerHTML = '✕';
+  selectBtn.innerHTML = ico('close');
   selectBtn.title = 'Select/Delete';
   selectBtn.dataset.file = file;
   selectBtn.dataset.selected = 'false';
@@ -684,7 +684,7 @@ function createAuditButton(file, container) {
       
       // Only update button if we're still in context
       if (contextStillValid) {
-        auditBtn.innerHTML = '✓';
+        auditBtn.innerHTML = ico('check');
         
         setTimeout(() => {
           auditBtn.innerHTML = ico('audit');

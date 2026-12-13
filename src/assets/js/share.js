@@ -121,7 +121,7 @@ function renderMentionTags() {
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'mention-remove';
-        removeBtn.textContent = '✕';
+        removeBtn.innerHTML = ico('close');
         removeBtn.title = 'Remove ' + name;
         removeBtn.addEventListener('click', () => {
             const arr = getSavedMentions().filter(n => n !== name);

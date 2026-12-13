@@ -299,7 +299,7 @@ export function showTextFullscreen(file) {
 
   const closeBtn = document.createElement('button');
   closeBtn.className = 'text-fullscreen-close';
-  closeBtn.innerHTML = '✕';
+  closeBtn.innerHTML = ico('close');
   closeBtn.onclick = () => {
     if (hasChanges) {
       if (confirm('Discard unsaved changes?')) {

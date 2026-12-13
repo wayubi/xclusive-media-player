@@ -132,7 +132,7 @@ export function performAudit(filesToAudit, webPaths, mode) {
     const contextStillValid = state.isValidAuditContext(auditContext);
     
     if (auditButton) {
-      auditButton.innerHTML = '✓';
+      auditButton.innerHTML = ico('check');
       setTimeout(() => {
         auditButton.innerHTML = originalText;
         auditButton.disabled = false;

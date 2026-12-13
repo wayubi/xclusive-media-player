@@ -231,7 +231,7 @@ function createFullscreenTouchControls(close, onDelete) {
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'fs-touch-btn';
-  closeBtn.textContent = '✕';
+  closeBtn.innerHTML = ico('close');
   closeBtn.title = 'Close';
   closeBtn.addEventListener('click', close);
   bar.appendChild(closeBtn);

@@ -455,7 +455,7 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
                        placeholder="Search files and folders... (Press Enter)"
                        autocomplete="off"
                        spellcheck="false" />
-                <button id="search-clear" class="search-btn" title="Clear search">✕</button>
+                <button id="search-clear" class="search-btn" title="Clear search" aria-label="Clear search"><?= ico('close') ?></button>
             </div>
         </div>
 
@@ -468,7 +468,7 @@ $audioThumbs = (file_exists($audioCoversFile)) ? (json_decode(file_get_contents(
                        placeholder="Type path (e.g., /volumes/folder1) and press Enter"
                        autocomplete="off"
                        spellcheck="false" />
-                <button id="path-go" class="search-btn" title="Go to path">⇨</button>
+                <button id="path-go" class="search-btn" title="Go to path" aria-label="Go to path"><?= ico('go') ?></button>
             </div>
         </div>
 

@@ -1,6 +1,7 @@
 // terminal.js - Functional terminal interface for real filesystem commands
 import { state } from './state.js';
 import { decodeBase64UTF8 } from './utils.js';
+import { ico } from './icons.js';
 
 let terminalActive = false;
 let terminalElement = null;
@@ -138,7 +139,7 @@ function showTerminal(startWebPath = null, mode = 'transparent') {
   logo.textContent = LOGO;
   outputElement.appendChild(logo);
   printToTerminal('secure terminal online  //  v2.0', 'success');
-  printToTerminal('tap a chip below, or type "help". Click any past command to reuse it.', 'info');
+  printToTerminal('tap a chip below, or type "help".  Tab completes  /  Ctrl+R searches history.', 'info');
   printToTerminal('');
   updatePrompt();
   sessionStart = Date.now();
@@ -149,6 +150,7 @@ function showTerminal(startWebPath = null, mode = 'transparent') {
 
 function hideTerminal() {
   if (terminalElement) {
+    closePopup();
     terminalElement.classList.remove('active');
     terminalElement.removeAttribute('data-mode');
   }
@@ -183,13 +185,17 @@ function createTerminal() {
             <span class="t-lines">LINES <b class="t-linecount">0</b></span>
             <span><b class="t-clock">--:--:--</b></span>
           </span>
-          <span class="terminal-close" title="Close (Esc)">✕</span>
+          <span class="terminal-close" title="Close (Esc)">${ico('close')}</span>
         </div>
         <div class="terminal-output"></div>
         <div class="terminal-chips">
           ${QUICK_COMMANDS.map(c => `<button type="button" class="terminal-chip" data-cmd="${c}">${c}</button>`).join('')}
+          <span class="terminal-chips-sep"></span>
+          <button type="button" class="terminal-chip tool" data-action="complete" title="Complete (Tab)">${ico('go')}complete</button>
+          <button type="button" class="terminal-chip tool" data-action="history" title="Search history (Ctrl+R)">${ico('history')}history</button>
         </div>
         <div class="terminal-input-line">
+          <div class="terminal-pop" hidden></div>
           <span class="terminal-prompt">root@xclusive:~$</span>
           <input type="text" class="terminal-input" placeholder="type a command, or tap a chip" spellcheck="false" autocomplete="off" autocapitalize="off">
         </div>
@@ -210,6 +216,13 @@ function createTerminal() {
   
   // Handle input
   inputElement.addEventListener('keydown', (e) => {
+    if (pop && handlePopupKey(e)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      e.stopPropagation();
+      startHistorySearch();
+      return;
+    }
     if (e.key === 'Enter') {
       const command = inputElement.value.trim();
       if (command) {
@@ -245,9 +258,34 @@ function createTerminal() {
     }
   });
   
+  // Re-filter history while typing in search mode
+  inputElement.addEventListener('input', () => {
+    if (pop && pop.mode === 'hist') {
+      pop.items = histMatches(inputElement.value);
+      pop.index = 0;
+      renderPopup();
+    } else if (pop) {
+      closePopup();
+    }
+  });
+
+  // Keep focus in the input while clicking list rows, then pick the row
+  const popup = terminalElement.querySelector('.terminal-pop');
+  popup.addEventListener('mousedown', (e) => e.preventDefault());
+  popup.addEventListener('click', (e) => {
+    const row = e.target.closest('.tp-item');
+    if (!row || !pop) return;
+    pop.index = Number(row.dataset.i);
+    if (pop.mode === 'tab') { applyTabItem(); closePopup(); }
+    else acceptHistory();
+    inputElement.focus();
+  });
+
   // Quick-command chips and click-to-reuse on echoed commands
   terminalElement.addEventListener('click', (e) => {
     const chip = e.target.closest && e.target.closest('.terminal-chip');
+    if (chip && chip.dataset.action === 'complete') { handleTabCompletion(); inputElement.focus(); return; }
+    if (chip && chip.dataset.action === 'history') { startHistorySearch(); return; }
     if (chip) { runFromChip(chip.dataset.cmd); return; }
     const line = e.target.closest && e.target.closest('.terminal-line.cmd');
     if (line && line.dataset.cmd) {
@@ -706,170 +744,255 @@ async function runStreamingCommand(commandLine) {
 // Export for use in events.js
 export { hideTerminal };
 
+// ---------------------------------------------------------------------------
+// Completion popup and history search share one floating list.
+// ---------------------------------------------------------------------------
+const BUILTIN_COMMANDS = [
+  'help', 'clear', 'exit', 'cd', 'ls', 'pwd', 'cat', 'mkdir', 'rmdir', 'cp', 'mv', 'rm',
+  'touch', 'find', 'grep', 'du', 'df', 'head', 'tail', 'wc', 'stat', 'file', 'echo',
+  'ffmpeg', 'ffprobe', 'video-dedup', 'video-dedup-delete', 'video-dedup-restore'
+];
+
+// pop: null, or { mode: 'tab' | 'hist', items, index, ... }
+let pop = null;
+
+function popEl() { return terminalElement.querySelector('.terminal-pop'); }
+
+function closePopup() {
+  pop = null;
+  if (!terminalElement) return;
+  const el = popEl();
+  if (el) { el.hidden = true; el.textContent = ''; }
+  terminalElement.removeAttribute('data-rs');
+  if (inputElement) inputElement.placeholder = 'type a command, or tap a chip';
+}
+
+function renderPopup() {
+  const el = popEl();
+  if (!el || !pop) return;
+  el.textContent = '';
+  if (pop.mode === 'hist') {
+    const head = document.createElement('div');
+    head.className = 'tp-head';
+    head.textContent = pop.items.length
+      ? 'History  ·  ' + pop.items.length + (pop.items.length === 1 ? ' match' : ' matches')
+      : 'History  ·  no match';
+    el.appendChild(head);
+  }
+  pop.items.forEach((it, i) => {
+    const row = document.createElement('div');
+    row.className = 'tp-item' + (i === pop.index ? ' on' : '');
+    row.dataset.i = i;
+    row.dataset.kind = it.kind || '';
+    row.insertAdjacentHTML('afterbegin', ico(it.icon || 'chevron'));
+    const label = document.createElement('span');
+    label.className = 'tp-label';
+    label.textContent = it.label;
+    row.appendChild(label);
+    el.appendChild(row);
+  });
+  el.hidden = false;
+  const on = el.querySelector('.tp-item.on');
+  if (on) on.scrollIntoView({ block: 'nearest' });
+}
+
+function setCaretEnd() {
+  inputElement.selectionStart = inputElement.selectionEnd = inputElement.value.length;
+}
+
+// Put the selected tab-completion item into the input.
+function applyTabItem() {
+  const it = pop.items[pop.index];
+  const text = pop.prefix + it.insert;
+  inputElement.value = text + pop.suffix;
+  inputElement.selectionStart = inputElement.selectionEnd = text.length;
+}
+
+function moveSelection(delta) {
+  if (!pop || !pop.items.length) return;
+  const n = pop.items.length;
+  pop.index = pop.index < 0 ? (delta > 0 ? 0 : n - 1) : (pop.index + delta + n) % n;
+  if (pop.mode === 'tab') applyTabItem();
+  renderPopup();
+}
+
+// ---- history search (Ctrl+R) ----
+function histMatches(query) {
+  const q = query.trim().toLowerCase();
+  const seen = new Set();
+  const out = [];
+  for (let i = commandHistory.length - 1; i >= 0 && out.length < 40; i--) {
+    const c = commandHistory[i];
+    if (seen.has(c)) continue;
+    seen.add(c);
+    if (!q || c.toLowerCase().includes(q)) out.push({ label: c, insert: c, icon: 'history', kind: 'hist' });
+  }
+  return out;
+}
+
+function startHistorySearch() {
+  if (!inputElement) return;
+  if (pop && pop.mode === 'hist') { moveSelection(1); return; }
+  closePopup();
+  pop = { mode: 'hist', original: inputElement.value, items: [], index: 0 };
+  inputElement.value = '';
+  inputElement.placeholder = 'search history…';
+  terminalElement.setAttribute('data-rs', '1');
+  pop.items = histMatches('');
+  renderPopup();
+  inputElement.focus();
+}
+
+function acceptHistory() {
+  const it = pop.items[pop.index];
+  const value = it ? it.insert : pop.original;
+  closePopup();
+  inputElement.value = value;
+  setCaretEnd();
+}
+
+// Returns true when the popup consumed the key.
+function handlePopupKey(e) {
+  if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return true;
+  if (pop.mode === 'tab') {
+    if (e.key === 'Tab') { e.preventDefault(); moveSelection(e.shiftKey ? -1 : 1); return true; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveSelection(1); return true; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); moveSelection(-1); return true; }
+    if (e.key === 'Enter') { e.preventDefault(); closePopup(); return true; }
+    if (e.key === 'Escape') {
+      e.preventDefault(); e.stopPropagation();
+      inputElement.value = pop.original;
+      closePopup();
+      return true;
+    }
+    closePopup();
+    return false;
+  }
+  // history search
+  if (e.key === 'Escape') {
+    e.preventDefault(); e.stopPropagation();
+    const original = pop.original;
+    closePopup();
+    inputElement.value = original;
+    return true;
+  }
+  if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); acceptHistory(); return true; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); moveSelection(1); return true; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); moveSelection(-1); return true; }
+  return false; // typing edits the query; the input listener re-filters
+}
+
+// ---- tab completion ----
+// Last space that is not escaped with a backslash.
+function lastUnescapedSpace(text) {
+  for (let i = text.length - 1; i >= 0; i--) {
+    if (text[i] === ' ' && text[i - 1] !== '\\') return i;
+  }
+  return -1;
+}
+
+function shQuote(str) { return "'" + str.replace(/'/g, "'\\''") + "'"; }
+function escapeName(name) { return name.replace(/([ '"()&;$`!#*?\[\]{}<>|\\])/g, '\\$1'); }
+
+async function listDirectory(dirPart) {
+  const cmd = dirPart ? `ls -la -- ${shQuote(dirPart)}` : 'ls -la';
+  const response = await fetch('/api.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'terminal', command: cmd, currentDir: currentDirectory, sync: true })
+  });
+  const data = await response.json();
+  if (data.error || !data.output) return [];
+  const entries = [];
+  for (const line of decodeBase64UTF8(data.output).split('\n')) {
+    if (!line.trim() || line.startsWith('total')) continue;
+    const m = line.match(/^([-drwxsStTl+]{10})\s+(\d+)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\w{3})\s+(\d{1,2})\s+(\d{1,2}:\d{2}|\d{4})\s+(.+)$/);
+    if (!m) continue;
+    let name = m[9].replace(/\/$/, '');
+    if (name === '.' || name === '..') continue;
+    if (m[1][0] === 'l') name = name.split(' -> ')[0];
+    entries.push({ name, dir: m[1][0] === 'd' });
+  }
+  return entries;
+}
+
 async function handleTabCompletion() {
   if (!inputElement) return;
-  
-  const currentValue = inputElement.value;
-  const cursorPosition = inputElement.selectionStart || currentValue.length;
-  
-  // Get the text before cursor
-  const textBeforeCursor = currentValue.substring(0, cursorPosition);
-  
-  // Parse command to find what we're trying to complete
-  const args = parseCommand(textBeforeCursor);
-  const cmd = args[0]?.toLowerCase();
-  
-  // Get the last argument (what we're trying to complete)
-  let partial = '';
-  let prefix = '';
-  
-  // Check if we're completing after 'cd' command
-  const isCdCommand = (() => {
-    const trimmed = textBeforeCursor.trim().toLowerCase();
-    return trimmed === 'cd' || trimmed.startsWith('cd ') || trimmed.startsWith('cd\t');
-  })();
-  
-  // Find the last space to determine the partial text
-  const lastSpaceIndex = textBeforeCursor.lastIndexOf(' ');
-  if (lastSpaceIndex === -1) {
-    // No space found, we're completing the command/script itself
-    partial = textBeforeCursor.toLowerCase();
-    
-    // Scripts available for completion
-    const matches = availableScripts.filter(c => 
-      c.toLowerCase().startsWith(partial)
-    );
-    
-    if (matches.length === 0) return;
-    
-    if (matches.length === 1) {
-      inputElement.value = matches[0] + ' ';
-      inputElement.selectionStart = inputElement.selectionEnd = inputElement.value.length;
-    } else {
-      // Find common prefix
-      const commonPrefix = findCommonPrefix(matches);
-      if (commonPrefix.length > partial.length) {
-        inputElement.value = commonPrefix;
-        inputElement.selectionStart = inputElement.selectionEnd = commonPrefix.length;
-      } else {
-        printToTerminal('');
-        printToTerminal(`Scripts: ${matches.join('  ')}`, 'info');
-        printToTerminal('');
-      }
-    }
+  const value = inputElement.value;
+  const cursor = inputElement.selectionStart == null ? value.length : inputElement.selectionStart;
+  const before = value.substring(0, cursor);
+  const suffix = value.substring(cursor);
+  const sp = lastUnescapedSpace(before);
+
+  let prefix, items;
+
+  if (sp === -1) {
+    // First word: command or script name
+    prefix = '';
+    const partial = before.toLowerCase();
+    const names = [...new Set([...BUILTIN_COMMANDS, ...availableScripts])];
+    items = names
+      .filter(n => n.toLowerCase().startsWith(partial))
+      .sort()
+      .map(n => ({
+        label: n, insert: n + ' ',
+        icon: availableScripts.includes(n) ? 'bolt' : 'chevron',
+        kind: availableScripts.includes(n) ? 'script' : 'cmd'
+      }));
+  } else {
+    prefix = before.substring(0, sp + 1);
+    const word = before.substring(sp + 1).replace(/\\(.)/g, '$1');
+    const slash = word.lastIndexOf('/');
+    const dirPart = slash === -1 ? '' : word.substring(0, slash + 1);
+    const namePart = slash === -1 ? word : word.substring(slash + 1);
+    let entries;
+    try { entries = await listDirectory(dirPart); } catch (err) { console.error('Tab completion error:', err); return; }
+    // The input may have changed while the listing was loading
+    if (inputElement.value !== value) return;
+    const showHidden = namePart.startsWith('.');
+    items = entries
+      .filter(e => e.name.toLowerCase().startsWith(namePart.toLowerCase()) && (showHidden || !e.name.startsWith('.')))
+      .sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name))
+      .map(e => ({
+        label: e.name + (e.dir ? '/' : ''),
+        insert: escapeName(dirPart + e.name) + (e.dir ? '/' : ''),
+        icon: e.dir ? 'folder' : 'file',
+        kind: e.dir ? 'dir' : 'file'
+      }));
+  }
+
+  if (!items.length) { closePopup(); return; }
+
+  const apply = (text) => {
+    inputElement.value = prefix + text + suffix;
+    inputElement.selectionStart = inputElement.selectionEnd = (prefix + text).length;
+  };
+
+  if (items.length === 1) { closePopup(); apply(items[0].insert); return; }
+
+  // Several matches: extend to the common prefix first, then open the list
+  const typed = before.substring(sp + 1);
+  const common = findCommonPrefix(items.map(i => i.insert.replace(/ $/, '')));
+  if (common.length > typed.length && (sp === -1 || common.startsWith(typed))) {
+    apply(common);
+    // keep the list open for the next choice
+    pop = { mode: 'tab', items, index: -1, prefix, suffix, original: value };
+    renderPopup();
     return;
   }
-  
-  // We have a space, complete file/directory names
-  prefix = textBeforeCursor.substring(0, lastSpaceIndex + 1);
-  partial = textBeforeCursor.substring(lastSpaceIndex + 1);
-  
-  if (!partial) return;
-  
-  // Get directory contents via API
-  try {
-    const response = await fetch('/api.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'terminal',
-        command: 'ls -la',
-        currentDir: currentDirectory,
-        sync: true
-      })
-    });
-    
-    const data = await response.json();
-    
-    if (data.error || !data.output) return;
-    
-    // Decode base64 output from the API with UTF-8 support
-    const decodedOutput = decodeBase64UTF8(data.output);
-    
-    // Parse the directory listing
-    const lines = decodedOutput.split('\n');
-    const entries = [];
-    const isDirectory = {}; // Track which entries are directories
-    
-    for (const line of lines) {
-      if (line.trim() === '' || line.startsWith('total')) continue;
-      
-      // Check if it's a directory (starts with 'd')
-      const isDir = line.startsWith('d');
-      
-      // Extract entry name - ls -la format: permissions links owner group size month day time name
-      // Filename starts after the time field (8th field), handle filenames with spaces
-      const match = line.match(/^([-drwxsStTl+]{10})\s+(\d+)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\w{3})\s+(\d{1,2})\s+(\d{1,2}:\d{2}|\d{4})\s+(.+)$/);
-      if (match) {
-        let entryName = match[9].replace(/\/$/, '');
-        // Skip . and .. directories
-        if (entryName === '.' || entryName === '..') continue;
-        entries.push(entryName);
-        isDirectory[entryName] = isDir;
-      }
-    }
-    
-    // Find matches (both files and directories)
-    const matches = entries.filter(entry => 
-      entry.toLowerCase().startsWith(partial.toLowerCase())
-    );
-    
-    if (matches.length === 0) return;
-    
-    if (matches.length === 1) {
-      // Single match - complete it
-      let completedName = matches[0];
-      // Add trailing slash for directories, and space for cd commands
-      if (isDirectory[completedName]) {
-        completedName += '/';
-      }
-      const completed = prefix + completedName;
-      const suffix = currentValue.substring(cursorPosition);
-      inputElement.value = completed + suffix;
-      inputElement.selectionStart = inputElement.selectionEnd = completed.length;
-    } else {
-      // Multiple matches - find common prefix
-      const commonPrefix = findCommonPrefix(matches);
-      if (commonPrefix.length > partial.length) {
-        // Complete to common prefix
-        let completedName = commonPrefix;
-        // If common prefix is a full directory name, add slash and potentially space
-        const fullMatches = matches.filter(m => m.toLowerCase() === commonPrefix.toLowerCase());
-        if (fullMatches.length > 0 && isDirectory[fullMatches[0]]) {
-          completedName += '/';
-        }
-        const completed = prefix + completedName;
-        const suffix = currentValue.substring(cursorPosition);
-        inputElement.value = completed + suffix;
-        inputElement.selectionStart = inputElement.selectionEnd = completed.length;
-      } else {
-        // Show all matches with directories marked
-        const displayMatches = matches.map(m => isDirectory[m] ? m + '/' : m);
-        printToTerminal('');
-        printToTerminal(`Matches: ${displayMatches.join('  ')}`, 'info');
-        printToTerminal('');
-      }
-    }
-  } catch (error) {
-    console.error('Tab completion error:', error);
-  }
+
+  pop = { mode: 'tab', items, index: -1, prefix, suffix, original: value };
+  renderPopup();
 }
 
 function findCommonPrefix(strings) {
   if (strings.length === 0) return '';
-  if (strings.length === 1) return strings[0];
-  
-  let prefix = '';
-  const first = strings[0];
-  
-  for (let i = 0; i < first.length; i++) {
-    const char = first[i];
-    if (strings.every(s => s[i] === char)) {
-      prefix += char;
-    } else {
-      break;
-    }
+  let prefix = strings[0];
+  for (const s of strings) {
+    let i = 0;
+    while (i < prefix.length && i < s.length && prefix[i] === s[i]) i++;
+    prefix = prefix.substring(0, i);
+    if (!prefix) break;
   }
-  
   return prefix;
 }
