@@ -297,7 +297,7 @@ function setupObjectFitToggle() {
       object-fit: contain;
     }
     .no-object-fit video:not(.fit-ready) {
-      background: url('/assets/img/no-cover-vid.jpg') center / cover no-repeat;
+      background: url('/assets/img/no-cover-vid-2.jpg') center / cover no-repeat;
     }
     .fit-backdrop {
       position: absolute;

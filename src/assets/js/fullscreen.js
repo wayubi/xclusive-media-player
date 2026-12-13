@@ -313,7 +313,7 @@ function createAudioPlayer(file, startTime, container, close) {
   audio.className = 'fullscreen-audio';
 
   const thumb = document.createElement('img');
-  thumb.src = state.audioThumbs[file] || '/assets/img/no-cover.jpg';
+  thumb.src = state.audioThumbs[file] || '/assets/img/no-cover-2.jpg';
   thumb.className = 'fullscreen-thumb';
   thumb.ondblclick = close;
 

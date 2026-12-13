@@ -51,7 +51,7 @@ function generateAudioCovers(array $files): array
             file_put_contents($thumbAbs, $coverData);
         } else {
             // placeholder
-            copy(__DIR__ . '/../assets/img/no-cover.jpg', $thumbAbs);
+            copy(__DIR__ . '/../assets/img/no-cover-2.jpg', $thumbAbs);
         }
 
         $map[$file] = $thumbRel;
