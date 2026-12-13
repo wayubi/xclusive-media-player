@@ -201,7 +201,7 @@ export function moveSelection(delta) {
   return true;
 }
 
-export function toggleTileSelection(index) {
+export function toggleTileSelection(index, expand = false) {
   const containers = document.querySelectorAll('#grid .video-container');
   if (index < 0 || index >= containers.length) return false;
   
@@ -227,8 +227,17 @@ export function toggleTileSelection(index) {
   }
   
   unmuteLastSelectedTile();
-  updateQuickViewForSelection(true);
+  updateQuickViewForSelection(expand);
   return true;
+}
+
+// Long press on a number key: make sure the tile is selected, then pop it up
+export function expandTileQuickView(index) {
+  const container = document.querySelectorAll('#grid .video-container')[index];
+  const selectBtn = container && container.querySelector('button[data-file]');
+  if (!selectBtn || selectBtn.dataset.selected === undefined) return;
+  if (selectBtn.dataset.selected === 'true') updateQuickViewForSelection(true);
+  else toggleTileSelection(index, true);
 }
 
 export async function confirmDelete() {

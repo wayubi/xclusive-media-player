@@ -7,7 +7,7 @@ import { playAll, shufflePlay } from './fullscreen.js';
 import { setupSearchListeners } from './search.js';
 import { runAudit, auditCurrentView, auditSelectedTiles } from './audit.js';
 import { setupUnauditedFilter, toggleUnauditedFilter } from './filter.js';
-import { toggleTileSelection, confirmDelete, selectAllFiles, clearAllSelections, isSelectAllMode, getSelectedTileCount, syncMuteIcons, selectAllVisibleTiles, areAllVisibleTilesSelected, moveSelection } from './ui.js';
+import { toggleTileSelection, confirmDelete, selectAllFiles, clearAllSelections, isSelectAllMode, getSelectedTileCount, syncMuteIcons, selectAllVisibleTiles, areAllVisibleTilesSelected, moveSelection, expandTileQuickView } from './ui.js';
 import { toggleTerminal, isTerminalActive, hideTerminal } from './terminal.js';
 import { isQuickViewActive } from './quickview.js';
 import { attachVerticalSwipe } from './swipe.js';
@@ -372,6 +372,7 @@ function stopFitBackdrops() {
   document.querySelectorAll('video.fit-ready').forEach((v) => v.classList.remove('fit-ready'));
 }
 
+let digitLongPressDone = false;
 let lastEscTime = 0;
 const ESC_DOUBLE_PRESS_THRESHOLD = 400;
 
@@ -435,10 +436,8 @@ function setupDeleteHotkeys() {
     }
 
     let tileIndex = -1;
-    if (key >= '1' && key <= '9') {
-      tileIndex = parseInt(key) - 1;
-    } else if (key === '0') {
-      tileIndex = 9;
+    if (isNumKey) {
+      tileIndex = key === '0' ? 9 : parseInt(key) - 1;
     } else if (key === 'Delete' || key.toLowerCase() === 'd') {
       if (isFullscreenActive) return;
       if (!state.permissions.includes('delete')) return;
@@ -510,7 +509,17 @@ function setupDeleteHotkeys() {
       const containers = document.querySelectorAll('#grid .video-container');
       if (tileIndex < containers.length) {
         e.preventDefault();
-        toggleTileSelection(tileIndex);
+        if (e.repeat) {
+          // Holding the key pops the tile up once; later repeats do nothing
+          if (!digitLongPressDone) {
+            digitLongPressDone = true;
+            expandTileQuickView(tileIndex);
+          }
+          return;
+        }
+        digitLongPressDone = false;
+        // A tap only selects; with a pop-up already open it switches to that tile
+        toggleTileSelection(tileIndex, isQuickViewActive());
       }
       return;
     }
