@@ -13,19 +13,25 @@ export function applySearch(term) {
     return;
   }
 
+  // Filenames use _ . - as word breaks, so treat those like spaces on both sides,
+  // then require every typed word to appear.
+  const words = normalizeForSearch(term).split(' ').filter(Boolean);
+
   state.setFilter('search', {
     searchTerm: term,
     filterFn: file => {
       // file is like '/volumes/videos/movie.mp4'
-      const filename = file.split('/').pop().toLowerCase();
-      const folderPath = file.substring(0, file.lastIndexOf('/')).toLowerCase();
-      
-      return filename.includes(term) || folderPath.includes(term);
+      const haystack = normalizeForSearch(file.toLowerCase());
+      return words.every(w => haystack.includes(w));
     }
   });
   
   renderGrid();
   closeSearch();
+}
+
+function normalizeForSearch(text) {
+  return text.replace(/[\s._\-+]+/g, ' ');
 }
 
 export function showSearch() {
