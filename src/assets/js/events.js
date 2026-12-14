@@ -138,6 +138,19 @@ function setupGridNavigation() {
       }
     }
 
+    // Ctrl+Up / Ctrl+Down on the plain grid sets the speed of every tile
+    if (e.ctrlKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !isQuickViewActive()) {
+      const tiles = document.querySelectorAll('#grid .video-container');
+      if (tiles.length) {
+        e.preventDefault();
+        const next = Math.max(1, Math.min(MAX_PLAYBACK_RATE, state.gridPlaybackRate + (e.key === 'ArrowUp' ? 1 : -1)));
+        state.gridPlaybackRate = next;
+        applyGridPlaybackRate();
+        tiles.forEach(t => { if (t.querySelector('video, audio')) showSpeedFeedback(t, next); });
+        return;
+      }
+    }
+
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       // Ctrl+Left/Right seeks the popped-out tile, like Ctrl+scroll
       if (e.ctrlKey && isQuickViewActive()) {
@@ -176,6 +189,14 @@ function setupGridNavigation() {
   
   // Mouse hover unmuting
   setupHoverUnmuting(grid);
+
+  // Tiles that load later (lazy loading, next page) pick up the grid speed too
+  grid.addEventListener('loadedmetadata', (e) => {
+    const m = e.target;
+    if (state.gridPlaybackRate !== 1 && m.matches && m.matches('video, audio') && !m.closest('.quick-view')) {
+      m.playbackRate = state.gridPlaybackRate;
+    }
+  }, true);
 }
 
 const TOUCH_ACTIVE_MS = 6000;
@@ -263,6 +284,12 @@ function seekContainer(container, direction) {
 }
 
 const MAX_PLAYBACK_RATE = 4;
+
+function applyGridPlaybackRate() {
+  document.querySelectorAll('#grid video, #grid audio').forEach(m => {
+    if (!m.closest('.quick-view')) m.playbackRate = state.gridPlaybackRate;
+  });
+}
 
 function showSpeedFeedback(container, rate) {
   const existing = container.querySelector('.seek-feedback');

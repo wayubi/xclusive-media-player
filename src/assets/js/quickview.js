@@ -1,3 +1,4 @@
+import { state } from './state.js';
 import { paintFitBackdrop, clearFitBackdrop, startLiveBackdrop } from './fitBackdrop.js';
 // quickview.js - In-grid quick view: expand a single selected tile with motion
 
@@ -179,8 +180,8 @@ function releaseQuickViewMargins(container) {
 function finalizeCollapse(container, ph, bd) {
   if (container) {
     container.classList.remove('quick-view');
-    // Speed changes made while popped out don't carry back into the grid
-    container.querySelectorAll('video, audio').forEach(m => { m.playbackRate = 1; });
+    // Speed changes made while popped out go back to the grid speed
+    container.querySelectorAll('video, audio').forEach(m => { m.playbackRate = state.gridPlaybackRate; });
     releaseQuickViewMargins(container);
     container.style.transition = '';
     container.style.top = '';

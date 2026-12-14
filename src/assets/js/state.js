@@ -26,6 +26,7 @@ export const state = {
   
   // Seek configuration (CTRL+SCROLL seek amount in seconds)
   seekStepSeconds: 5,
+  gridPlaybackRate: 1,
   
   // UI state
   startIndex: 0,
