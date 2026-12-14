@@ -125,6 +125,19 @@ function setupGridNavigation() {
 
     // ArrowLeft/ArrowRight page the grid, mirroring wheel up/down.
     // A focused button or link keeps the arrows for D-pad focus movement.
+    // Ctrl+Up / Ctrl+Down steps the popped-out tile's speed 1x - 2x - 3x - 4x
+    if (e.ctrlKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && isQuickViewActive()) {
+      const qv = document.querySelector('#grid .video-container.quick-view');
+      const mediaEl = qv && qv.querySelector('video, audio');
+      if (mediaEl) {
+        e.preventDefault();
+        const next = Math.max(1, Math.min(MAX_PLAYBACK_RATE, Math.round(mediaEl.playbackRate) + (e.key === 'ArrowUp' ? 1 : -1)));
+        mediaEl.playbackRate = next;
+        showSpeedFeedback(qv, next);
+        return;
+      }
+    }
+
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       // Ctrl+Left/Right seeks the popped-out tile, like Ctrl+scroll
       if (e.ctrlKey && isQuickViewActive()) {
@@ -247,6 +260,21 @@ function seekContainer(container, direction) {
   
   // Show visual feedback
   showSeekFeedback(container, direction, state.seekStepSeconds);
+}
+
+const MAX_PLAYBACK_RATE = 4;
+
+function showSpeedFeedback(container, rate) {
+  const existing = container.querySelector('.seek-feedback');
+  if (existing) existing.remove();
+  const feedback = document.createElement('div');
+  feedback.className = 'seek-feedback';
+  feedback.innerHTML = `${ico('ff')} ${rate}x`;
+  container.appendChild(feedback);
+  setTimeout(() => {
+    feedback.classList.add('seek-feedback-fade');
+    setTimeout(() => feedback.remove(), 400);
+  }, 1000);
 }
 
 function showSeekFeedback(container, direction, seconds) {

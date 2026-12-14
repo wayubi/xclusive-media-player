@@ -179,6 +179,8 @@ function releaseQuickViewMargins(container) {
 function finalizeCollapse(container, ph, bd) {
   if (container) {
     container.classList.remove('quick-view');
+    // Speed changes made while popped out don't carry back into the grid
+    container.querySelectorAll('video, audio').forEach(m => { m.playbackRate = 1; });
     releaseQuickViewMargins(container);
     container.style.transition = '';
     container.style.top = '';
