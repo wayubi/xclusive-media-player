@@ -831,3 +831,34 @@ html, body {
 .sm-item.current > .i:last-child { color: var(--accent-secondary); }
 
 @media (max-width: 768px) { .sm-panel { width: calc(100vw - 16px); } }
+
+/* folder completion list under the "/" path box */
+.path-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: min(34vh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #030812;
+  border: 1px solid var(--border-glow);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+.path-list[hidden] { display: none; }
+.path-item {
+  padding: 9px 16px;
+  color: #ffb547;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  overflow-wrap: anywhere;
+}
+.path-item:hover { background: rgba(var(--accent-rgb), 0.08); }
+.path-item.on {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-left-color: var(--accent);
+}
+@media (pointer: coarse) {
+  .path-item { padding: 13px 16px; }
+}

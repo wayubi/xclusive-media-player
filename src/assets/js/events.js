@@ -389,6 +389,7 @@ function setupObjectFitToggle() {
   document.addEventListener('keydown', (e) => {
     // Don't process if terminal is active
     if (isTerminalActive()) return;
+    if (document.activeElement?.matches('input, textarea')) return;
     
     if (e.key.toLowerCase() === 'c') {
       toggleObjectFit();

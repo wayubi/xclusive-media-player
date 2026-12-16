@@ -2,6 +2,7 @@
 import { state } from './state.js';
 import { renderGrid } from './grid.js';
 import { isTerminalActive } from './terminal.js';
+import { setupPathComplete, openPathComplete, closePathComplete } from './pathComplete.js';
 
 export function applySearch(term) {
   term = (term || '').trim().toLowerCase();
@@ -53,11 +54,12 @@ export function showPathBrowser() {
   
   const currentPath = state.currentPath || '/';
   pathDisplay.textContent = currentPath;
-  input.value = currentPath;
+  input.value = currentPath.replace(/\/+$/, '') + '/';
   
   overlay.classList.remove('hidden');
   input.focus();
-  input.select();
+  input.setSelectionRange(input.value.length, input.value.length);
+  openPathComplete();
 }
 
 export function closePathBrowser() {
@@ -66,6 +68,7 @@ export function closePathBrowser() {
   
   if (overlay) overlay.classList.add('hidden');
   if (input) input.blur();
+  closePathComplete();
 }
 
 export function applyPath(path) {
@@ -138,7 +141,10 @@ export function setupSearchListeners() {
     }
   });
 
+  setupPathComplete(pathInput, applyPath);
+
   pathInput?.addEventListener('keydown', e => {
+    if (e.defaultPrevented) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       applyPath(pathInput.value);

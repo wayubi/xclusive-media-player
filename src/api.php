@@ -14,6 +14,7 @@ require_once __DIR__ . '/lib/actions/FavoritesAction.php';
 require_once __DIR__ . '/lib/actions/ShareAction.php';
 require_once __DIR__ . '/lib/actions/TerminalAction.php';
 require_once __DIR__ . '/lib/actions/EditTextAction.php';
+require_once __DIR__ . '/lib/actions/ListFoldersAction.php';
 require_once __DIR__ . '/lib/session.php';
 
 // Reject cross-origin requests. SameSite=Strict still sends the cookie from sibling subdomains
@@ -101,6 +102,7 @@ $actionMap = [
     'share'               => ShareAction::class,
     'terminal'            => TerminalAction::class,
     'edit_text'           => EditTextAction::class,
+    'list_folders'        => ListFoldersAction::class,
 ];
 
 if (!isset($actionMap[$action])) {
